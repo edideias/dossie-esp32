@@ -350,7 +350,7 @@ function result(r){
 /* ----- faixa no topo da tela inicial ----- */
 function bar(){
   var b=document.createElement('div');b.className='chipbar'+(isSet()?' set':'');
-  if(isSet()){var c=CH[cur()];b.innerHTML='<div><small>Seu chip</small><b>'+esc(c.nome)+'</b></div><button class="lk" data-chip-open="1">Trocar</button><button class="lk" data-chip-id="1">'+cams()+'</button>'}
+  if(isSet()){var c=CH[cur()];b.innerHTML='<div><small>Sua placa</small><b>'+esc(c.nome)+'</b></div><button class="lk" data-chip-open="1">Trocar de placa</button><button class="lk" data-chip-id="1">'+cams()+'</button>'}
   else b.innerHTML='<button class="btn" data-chip-id="1">'+cams()+' Identifique seu chip</button><button class="lk" data-chip-open="1">Escolher na lista</button><p class="sm">Tire uma foto do módulo e eu ajusto todos os projetos para ele.</p>';
   return b}
 function inject(){if(!view.firstChild||view.querySelector('.chipbar'))return;if(!view.querySelector('.hd'))return;view.insertBefore(bar(),view.firstChild)}
@@ -378,7 +378,7 @@ function stageBtn(){
   var el=st.querySelector('.chipstg');
   if(!el){el=document.createElement('div');el.className='chipstg';st.appendChild(el)}
   var k=isSet()?cur():'none';if(el.dataset.k===k)return;el.dataset.k=k;
-  if(isSet())el.innerHTML='<button class="glass cs-set" data-chip-open="1"><small>Seu chip</small><b>'+esc(CH[cur()].nome)+'</b><span>Trocar</span></button><button class="glass cs-cam" data-chip-id="1" aria-label="Identificar por foto">'+cams()+'</button>';
+  if(isSet())el.innerHTML='<button class="glass cs-set" data-chip-open="1"><small>Sua placa</small><b>'+esc(CH[cur()].nome)+'</b><span>Trocar de placa</span></button><button class="glass cs-cam" data-chip-id="1" aria-label="Identificar por foto">'+cams()+'</button>';
   else el.innerHTML='<button class="cs-main" data-chip-id="1">'+cams()+'<span>Identifique seu chip</span></button><button class="glass cs-list" data-chip-open="1">Lista</button>';
 }
 

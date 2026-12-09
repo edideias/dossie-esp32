@@ -129,7 +129,7 @@ function build(){
     b.onclick=function(e){e.stopPropagation();st.part=st.part===q.id?null:q.id;renderCard(true);hots()}});
   var tip=document.createElement('div');tip.className='tip glass';tip.id='tip';hs.appendChild(tip);
   $$('.di',root).forEach(function(b){b.onclick=function(){select(b.dataset.id)}});
-  $('#dkp',root).onclick=function(){var o=document.createElement('div');o.className='psh';o.innerHTML='<div class="pn2"><div class="pshh"><b>O que o chip vai fazer?</b><button class="x2" aria-label="Fechar">\u2715</button></div><div class="pg">'+PW.map(function(p){return '<button data-id="'+p.id+'" class="'+(p.id===st.pw?'on':'')+'" style="--c:'+p.c+'"><i>'+IC(p.ic,24)+'</i><span>'+esc(DK[p.id])+'</span></button>'}).join('')+'</div></div>';function cl(){o.remove()}o.onclick=function(e){if(e.target===o)cl()};o.querySelector('.x2').onclick=cl;o.querySelectorAll('.pg button').forEach(function(b){b.onclick=function(){cl();select(b.dataset.id)}});document.body.appendChild(o)};
+  $('#dkp',root).onclick=function(){var o=document.createElement('div');o.className='psh';o.innerHTML='<div class="pn2"><div class="pshh"><b>O que você quer fazer?</b><button class="x2" aria-label="Fechar">\u2715</button></div><div class="pg">'+PW.map(function(p){return '<button data-id="'+p.id+'" class="'+(p.id===st.pw?'on':'')+'" style="--c:'+p.c+'"><i>'+IC(p.ic,24)+'</i><span>'+esc(DK[p.id])+'</span></button>'}).join('')+'</div></div>';function cl(){o.remove()}o.onclick=function(e){if(e.target===o)cl()};o.querySelector('.x2').onclick=cl;o.querySelectorAll('.pg button').forEach(function(b){b.onclick=function(){cl();select(b.dataset.id)}});document.body.appendChild(o)};
   $('#bMn',root).onclick=menu;
 }
 function menu(){

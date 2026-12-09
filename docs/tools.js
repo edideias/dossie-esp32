@@ -127,7 +127,7 @@ R.ask=function(){
   var msgs=$('#msgs');
   function bot(html){var d=document.createElement('div');d.className='msg bot';d.innerHTML=html;msgs.appendChild(d);A.wire(d);bindOpen(d);d.querySelectorAll('[data-open="t:build"]').forEach(function(b){b.onclick=function(){go({t:'build'})}});view.scrollTop=view.scrollHeight}
   function me(t){var d=document.createElement('div');d.className='msg me';d.textContent=t;msgs.appendChild(d);view.scrollTop=view.scrollHeight}
-  bot('Oi! Eu sei tudo que está na Bancada. Pergunte em português: <b>problemas</b>, <b>pinos</b>, <b>o que montar</b> com as peças que você tem ou <b>termos técnicos</b>.');
+  bot('Oi! Pergunte em português sobre qualquer projeto, pino ou erro: <b>problemas</b>, <b>pinos</b>, <b>o que montar</b> com as peças que você tem ou <b>termos técnicos</b>.');
   var sg=['O ESP32 não conecta no Wi-Fi','GPIO 12 posso usar?','Tenho OLED e BME280, o que monto?','O que é pull-up?','Servo não gira','Quero um projeto com câmera'];
   $('#sg').innerHTML=sg.map(function(s){return '<span class="chip btn2">'+esc(s)+'</span>'}).join('');
   function ask(q){if(!q.trim())return;me(q);answer(q,function(h){bot(h)})}
@@ -379,7 +379,7 @@ R.home=function(){
   view.querySelectorAll('.rw').forEach(function(r){r.onclick=function(){go({t:'p',n:+r.dataset.p})}});
 };
 R.help=function(){
-  var h='<h2 style="margin-top:4px">Como posso ajudar?</h2><button class="big2" data-x="diag"><i></i><b>Algo deu errado</b><span>Responda 2 ou 3 perguntas e eu digo a causa</span></button><button class="big2" data-x="cam"><i></i><b>Mostrar para o mentor</b><span>Tire foto da placa ou da fiação e receba ajuda</span></button><button class="big2" data-x="ask"><i></i><b>Tirar uma dúvida</b><span>Pergunte em português</span></button>';
+  var h='<h2 style="margin-top:4px">Como posso ajudar?</h2><button class="big2" data-x="diag"><i></i><b>Algo deu errado?</b><span>Responda 2 ou 3 perguntas e eu digo a causa</span></button><button class="big2" data-x="cam"><i></i><b>Mostrar para o mentor</b><span>Tire foto da placa ou da fiação e receba ajuda</span></button><button class="big2" data-x="ask"><i></i><b>Tirar uma dúvida</b><span>Pergunte em português</span></button>';
   view.innerHTML=h;
   view.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){var x=b.dataset.x;if(x==='cam')go({t:'ask',cam:1});else go({t:x})}});
 };

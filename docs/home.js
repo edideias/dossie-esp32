@@ -30,8 +30,8 @@ function home(){
   h+='<header class="hmt"><div class="hmb"><i>'+IC('chip',20)+'</i><span>Bancada <b>ESP32</b></span></div><div class="hmp"><b>'+done+'</b> de '+TOT+'</div></header>';
   h+='<h1 class="hmh">O que vamos montar hoje?</h1>';
   h+='<button class="hms" data-go="proj"><span>'+IC('search',20)+'</span>Buscar entre '+TOT+' projetos</button>';
-  h+='<button class="hmx" data-p="'+feat+'"><span class="hmxi">'+(hc?'<img alt="" src="'+hc+'">':'')+'</span><span class="hmxs"></span><span class="hmxt"><em>Comece por aqui</em><b>'+esc(hero.t||'')+'</b><small>'+esc(hero.tempo||'')+' · Iniciante</small><u>Começar este projeto</u></span></button>';
-  h+='<div class="hmsec"><h2>O que o chip vai fazer</h2><button data-go="proj">Ver todos</button></div><div class="hmg">';
+  h+='<button class="hmx" data-p="'+feat+'"><span class="hmxi">'+(hc?'<img alt="" src="'+hc+'">':'')+'</span><span class="hmxs"></span><span class="hmxt"><em>Comece por aqui</em><b>'+esc(hero.t||'')+'</b><small>'+esc(hero.tempo||'')+' · Iniciante</small><u>Começar o passo a passo</u></span></button>';
+  h+='<div class="hmsec"><h2>Escolha pelo que quer fazer</h2><button data-go="proj">Ver todos</button></div><div class="hmg">';
   PW.slice(0,6).forEach(function(p){var n=projectsOf(p.id).length;h+='<button class="hp" data-pw="'+p.id+'"><i>'+IC(p.ic,22)+'</i><b>'+esc(p.dk||p.n)+'</b><small>'+n+' projetos</small></button>'});
   h+='</div>';
   h+='<div class="hmsec"><h2>Fáceis para hoje</h2><button data-go="proj">Ver mais</button></div><div class="hmg">'+list.map(card).join('')+'</div>';

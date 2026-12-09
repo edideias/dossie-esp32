@@ -39,7 +39,7 @@ function render(y){
   var r=cur||{t:'home'},t=r.t;
   var tab=({home:'home',poder:'home',jornada:'home',proj:'proj',p:'proj',bench:'proj',build:'proj',help:'help',ask:'help',diag:'help',jogos:'jogos',loja:'loja',lcart:'loja',lok:'loja',lmeus:'loja'})[t]||'';
   setNav(tab);
-  var ROOT={home:1,proj:1,help:1,jornada:1,jogos:1,loja:1};var deep=!ROOT[t];back.hidden=!deep;$('#top').hidden=!deep;var TT={tools:'Mais',me:'Perfil',poder:(window.APP.PWT&&window.APP.PWT(r.id))||'Poder',p:'Projeto '+(r.n||''),bench:'Passo a passo',diag:'Diagnóstico',pins:'Mapa de pinos',calc:'Calculadoras',shop:'Lista de compras',build:'O que posso montar',read:'O livro',ask:'Mentor',c:(CH[r.id]&&CH[r.id].t)||'Capítulo',ch:'Capítulo',loja:'Loja',ladm:'Admin da loja',lcart:'Carrinho',lok:'Pedido',lmeus:'Meus pedidos'};
+  var ROOT={home:1,proj:1,help:1,jornada:1,jogos:1,loja:1};var deep=!ROOT[t];back.hidden=!deep;$('#top').hidden=!deep;var TT={tools:'Mais',me:'Perfil',poder:(window.APP.PWT&&window.APP.PWT(r.id))||'Poder',p:'Projeto '+(r.n||''),bench:'Passo a passo',diag:'Diagnóstico',pins:'Mapa de pinos',calc:'Calculadoras',shop:'Lista de compras',build:'O que posso montar',read:'O livro',ask:'Mentor IA',c:(CH[r.id]&&CH[r.id].t)||'Capítulo',ch:'Capítulo',loja:'Loja',ladm:'Admin da loja',lcart:'Carrinho',lok:'Pedido',lmeus:'Meus pedidos'};
   
   var f=(window.APP.R[t])||Home;
   view.scrollTop=0;ttl.textContent=TT[t]||'';f(r);
@@ -77,7 +77,7 @@ function Home(){
    '<div class="mini" data-q="rapido"><div class="ti">'+IC('book',22)+'</div><b>Projetos rápidos</b><span class="chip">até 1 h</span></div>'+
    '<div class="mini" data-c="c20"><div class="ti">'+IC('book',22)+'</div><b>Glossário</b><span class="chip">sem enrolação</span></div>'+
    '<div class="mini" data-c="c18"><div class="ti">'+IC('book',22)+'</div><b>Guia de pinos</b><span class="chip">consulta</span></div>'+
-   '<div class="mini" data-c="c19"><div class="ti">'+IC('book',22)+'</div><b>Deu errado?</b><span class="chip">diagnóstico</span></div></div>';
+   '<div class="mini" data-c="c19"><div class="ti">'+IC('book',22)+'</div><b>Algo deu errado?</b><span class="chip">diagnóstico</span></div></div>';
   h+='<div class="sec"><b>Trilhas</b></div>';
   [1,2,3,4,5,6,7].forEach(function(l){var ps=M.projects.filter(function(p){return p.ng===l});if(!ps.length)return;var dn=ps.filter(function(p){return has(S.done,p.n)}).length;
     h+='<div class="card" style="margin-bottom:8px;cursor:pointer" data-lv="'+l+'"><b>'+(l===7?'Negócios':'Nível '+l)+' · '+LV[l]+'</b><div class="meta"><span class="chip">'+ps.length+' projetos</span><span class="chip ok">'+dn+' feitos</span></div><div class="bar"><i style="width:'+Math.round(dn/ps.length*100)+'%"></i></div></div>'});
@@ -215,7 +215,7 @@ function Project(r){
     var by={};d.secs.forEach(function(s){(by[s.k]=by[s.k]||[]).push(s)});
     var avail=TABS.filter(function(t){return t[0]==='intro'||t[0]==='lig'&&(d.svg||by.lig)||by[t[0]]||t[0]==='mat'&&d.mat.length});
     var miss=feasible(n,S.own);
-    var h=(window.ART?'<div class="cv" style="margin:0 0 12px;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.18)">'+(function(){try{return window.ART.cover(d,n)}catch(e){return ''}})()+'</div>':'')+'<div style="display:flex;align-items:center;gap:10px"><div class="num">'+n+'</div><div style="flex:1"><h2 style="margin:0;font-size:1.1em;line-height:1.25">'+esc(d.t)+'</h2></div><button class="star'+(has(S.fav,n)?' on':'')+'" id="fv" style="position:static;font-size:1.6em">'+(has(S.fav,n)?'★':'☆')+'</button></div><button class="btn" id="bn" style="width:100%;justify-content:center;margin:10px 0 2px">▶ Modo bancada (passo a passo guiado)</button>';
+    var h=(window.ART?'<div class="cv" style="margin:0 0 12px;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.18)">'+(function(){try{return window.ART.cover(d,n)}catch(e){return ''}})()+'</div>':'')+'<div style="display:flex;align-items:center;gap:10px"><div class="num">'+n+'</div><div style="flex:1"><h2 style="margin:0;font-size:1.1em;line-height:1.25">'+esc(d.t)+'</h2></div><button class="star'+(has(S.fav,n)?' on':'')+'" id="fv" style="position:static;font-size:1.6em">'+(has(S.fav,n)?'★':'☆')+'</button></div><button class="btn" id="bn" style="width:100%;justify-content:center;margin:10px 0 2px">▶ Começar o passo a passo</button>';
     h+='<div class="meta" style="margin:8px 0"><span class="chip ac">'+esc(LV[d.ng]||'')+'</span><span class="chip">'+stars(d.lv)+'</span><span class="chip"> '+esc(d.tempo)+'</span><span class="chip">'+esc(d.custo)+'</span><span class="chip">'+esc(d.placas)+'</span>'+(S.own.length?(miss.length?'<span class="chip warn">faltam '+miss.length+' peça(s)</span>':'<span class="chip ok">você tem tudo</span>'):'')+'</div>';
     if(d.ensina)h+='<div class="card" style="font-size:.88em;margin-bottom:10px"><b style="color:var(--ac2)">Você aprende:</b> '+esc(d.ensina)+'</div>';
     h+='<div class="tabs" id="tb">'+avail.map(function(t){return '<button data-tb="'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div id="tc" class="doc" style="padding-top:8px"></div>';
