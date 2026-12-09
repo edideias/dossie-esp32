@@ -104,8 +104,10 @@ function guide(r){
     pages.push({k:'cod'});pages.push({k:'test'});pages.push({k:'fim'});
     var i=Math.min(r.i||0,pages.length-1);
     var dg='';try{dg=window.ART?window.ART.diagram(d):''}catch(e){}
-    try{if(!SC&&window.SCHEMES){var AU=SCHEMES.auto(d);if(AU)dg='<div class="autof">'+SCHEMES.render(AU,0)+'</div>'}}catch(e){}
-    window.__au=null;if(dg.indexOf('autof')>=0){var wi=-1;steps.forEach(function(t,k){if(wi<0&&/ligue|liga|monte|encaixe|conecte|plug|sensor|módulo|placa|buzzer|fio/i.test(String(t).replace(/<[^>]+>/g,' ')))wi=k});window.__au={i:wi<0?0:wi}}
+    try{if(!SC&&window.SCHEMES){var AU=SCHEMES.auto(d);if(AU)dg='<div class="autof">'+SCHEMES.render(AU,0)+(AU.extra||[]).map(function(x,k){return '<p class="autoc">Continuação ('+(k+2)+')</p>'+SCHEMES.render(x,0)}).join('')+(AU.partial||AU.auto>=3?'<p class="autoc">Este mapa mostra as ligações da placa. Fonte, bateria e carga (relé, motor, lâmpada) estão descritas no texto do projeto.</p>':'')+'</div>'}}catch(e){}
+    try{if(!SC&&dg.indexOf('autof')<0&&window.SCHEMES&&SCHEMES.none(d))dg='<div class="autof nowire">'+(window.PECAS?'<div class="nwi">'+PECAS.svg('esp',undefined,120,96)+PECAS.svg('usb',undefined,120,96)+'</div>':'')+'<p><b>Sem ligação externa.</b> Neste projeto basta a placa conectada ao USB.</p></div>'}catch(e){}
+    try{if(dg.indexOf('autof')>=0&&dg.indexOf('nowire')<0&&window.__aup)dg=dg+''}catch(e){}
+        window.__au=null;if(dg.indexOf('autof')>=0){var wi=-1;steps.forEach(function(t,k){if(wi<0&&/ligue|liga|monte|encaixe|conecte|plug|sensor|módulo|placa|buzzer|fio/i.test(String(t).replace(/<[^>]+>/g,' ')))wi=k});window.__au={i:wi<0?0:wi}}
     function draw(){
       var pg=pages[i],tot=pages.length,pc=Math.round(i/(tot-1)*100);
       var h='<div class="gdb"><i style="width:'+pc+'%"></i></div><div class="gdt"><span>'+esc(d.t)+'</span><span>'+(i+1)+' de '+tot+'</span></div><div class="gd">';

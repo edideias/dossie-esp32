@@ -203,5 +203,76 @@ function auto2(d){
   return {pins:pins,steps:[{t:'',add:add}],auto:2,board:bd}
  }catch(e){return null}
 }
-window.SCHEMES={scenes:S,render:render,auto:function(d){return auto(d)||auto2(d)}};
+
+function extract(t){
+ var s=' '+t.replace(/\s+/g,' ')+' ',pins=[],m,rest=s;
+ var re=/GPIO ?(\d{1,2})((?:\s*[\/,]\s*\d{1,2})*)/gi;
+ while(m=re.exec(s)){pins.push('GPIO'+m[1]);(m[2].match(/\d+/g)||[]).forEach(function(n){pins.push('GPIO'+n)})}
+ rest=rest.replace(re,' ');
+ var simple=[[/(^|[^A-Za-z0-9])GND(?![A-Za-z0-9])/i,'GND'],[/(^|[^A-Za-z0-9])(3V3|3[,.]3 ?V)(?![A-Za-z0-9])/i,'3V3'],[/(^|[^A-Za-z0-9])(VIN|5 ?V)(?![A-Za-z0-9])/i,'VIN'],[/(^|[^A-Za-z0-9])U0R(?![A-Za-z0-9])/,'U0R'],[/(^|[^A-Za-z0-9])U0T(?![A-Za-z0-9])/,'U0T'],[/(^|[^A-Za-z0-9])IO0(?![A-Za-z0-9])/,'IO0'],[/(^|[^A-Za-z0-9])A0(?![A-Za-z0-9])/,'A0']];
+ simple.forEach(function(x){if(x[0].test(rest)){pins.push(x[1])}});
+ var extra=rest.replace(/\(?\bD\d\b\)?/g,' ').replace(/GND|3V3|3[,.]3 ?V|\bVIN\b|\b5 ?V\b|U0R|U0T|IO0|\bA0\b|\(|\)|\/|,|\be\b/gi,' ').replace(/\s+/g,' ').trim();
+ return {pins:pins,extra:extra,pure:extra.length===0}}
+function espSide(h1,h2){var re=/esp|placa|^ligação$/i;return /esp/i.test(h1)?0:/esp/i.test(h2)?1:-1}
+function auto3(d){
+ try{
+  var l=(d.secs||[]).filter(function(x){return x.k==='lig'})[0];if(!l||l.h.indexOf('<table')<0)return null;
+  var doc=new DOMParser().parseFromString(l.h,'text/html'),tb=doc.querySelector('table');if(!tb)return null;
+  var ths=tb.querySelectorAll('th');if(ths.length!==2)return null;var bd=ths[0].textContent.trim().slice(0,12),hs=espSide(ths[0].textContent,ths[1].textContent);
+  if(hs===1)bd=ths[1].textContent.trim().slice(0,12);
+  var rows=tb.querySelectorAll('tbody tr'),blocks=[],wires=[],pins=[],skipped=0;
+  for(var r=0;r<rows.length;r++){
+   var td=rows[r].querySelectorAll('td');if(td.length!==2)return null;
+   var a=td[0].textContent.replace(/\s+/g,' ').trim(),b=td[1].textContent.replace(/\s+/g,' ').trim();
+   var QS=/^\(?(D\d\s*\(?)?\s*(GPIO ?\d|GND\b|3V3|3[,.]3 ?V|VIN(?![+\-−])\b|5 ?V\b|A0\b|U0[RT]\b|IO0\b)/i;var ea=QS.test(a)?extract(a):{pins:[],extra:'',pure:false},eb=QS.test(b)?extract(b):{pins:[],extra:'',pure:false},side=-1;
+   if(ea.pins.length&&!eb.pins.length)side=0;else if(eb.pins.length&&!ea.pins.length)side=1;
+   else if(ea.pins.length&&eb.pins.length){if(hs>=0)side=hs;else if(ea.pure&&!eb.pure)side=0;else if(eb.pure&&!ea.pure)side=1}
+   if(side<0){skipped++;continue}
+   var E=side===0?ea:eb,O=side===0?b:a,txt=O;
+   if(E.extra&&E.extra.length>1&&!/^(ou|via|com)?$/i.test(E.extra))txt=txt+' · '+E.extra;
+   if(/\bou\b/i.test(side===0?a:b)&&E.pins.length>1)E={pins:[E.pins[0]]};
+   if(/\bou\b/i.test(side===0?a:b)&&!/ou/.test(txt))txt=txt+' (ou '+(side===0?a:b).replace(/.*\bou\b/i,'').trim()+')';
+   txt=txt.replace(/\s+/g,' ').trim();if(!txt||txt.length>70)txt=txt.slice(0,70);if(!txt){skipped++;continue}
+   var bi=blocks.indexOf(txt);if(bi<0){blocks.push(txt);bi=blocks.length-1}
+   E.pins.forEach(function(p){if(pins.indexOf(p)<0)pins.push(p);wires.push([p,bi])});
+  }
+  if(wires.length<1||(pins.length===1&&pins[0]==='GND')||wires.length>40)return null;
+  var groups=[],cur={p:[],b:[],w:[]};
+  wires.forEach(function(w){var bt=blocks[w[1]];var np=cur.p.indexOf(w[0])<0?1:0,nb=cur.b.indexOf(bt)<0?1:0;
+   if(cur.w.length&&(cur.p.length+np>8||cur.b.length+nb>8)){groups.push(cur);cur={p:[],b:[],w:[]}}
+   if(cur.p.indexOf(w[0])<0)cur.p.push(w[0]);var bi=cur.b.indexOf(bt);if(bi<0){cur.b.push(bt);bi=cur.b.length-1}cur.w.push([w[0],bi])});
+  groups.push(cur);
+  var sc=build3(groups[0].p,groups[0].b,groups[0].w,bd,skipped);sc.extra=groups.slice(1).map(function(g){return build3(g.p,g.b,g.w,bd,0)});return sc
+ }catch(e){return null}}
+function build3(pins,blocks,wires,bd,skipped){
+  var order={'3V3':-2,'VIN':-2,'GND':99};pins.sort(function(a,b){return (order[a]||0)-(order[b]||0)||(+a.replace(/\D/g,''))-(+b.replace(/\D/g,''))});
+  var mods=[];
+  blocks.forEach(function(t,k){var row=Math.floor(k/4),col=k%4;var cnt=row===Math.floor((blocks.length-1)/4)?(blocks.length-row*4):4;var w2=Math.floor(344/cnt)-6;
+   mods.push({id:'b'+k,x:8+col*(w2+6),w:w2,y:150+row*120,h:96,name:t,free:1,pins:[''],c:/^gnd|terra/i.test(t)?'#495057':'#1c7ed6'})});
+  var col={'GND':'g','3V3':'r','VIN':'r'},cyc=['b','o','y','gr','p'],ci=0,add=mods.map(function(m){return {m:m}});
+  wires.forEach(function(w){add.push({w:['p:'+w[0],'m:b'+w[1]+':0'],c:col[w[0]]||cyc[ci++%cyc.length]})});
+  return {pins:pins,steps:[{t:'',add:add}],auto:3,board:bd,partial:skipped>0}}
+function auto4(d){
+ try{
+  var l=(d.secs||[]).filter(function(x){return x.k==='lig'})[0];if(!l||l.h.indexOf('<table')>=0)return null;
+  var t=l.h.replace(/<br\s*\/?>/g,'. ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(/ou\s+\d|igual ao projeto|como no projeto/i.test(t))return null;
+  var cl=t.split(/\.\s+|;\s+|,\s+(?=[A-Za-zÀ-ú])/),blocks=[],wires=[],pins=[];
+  cl.forEach(function(c){
+   var m=c.match(/^(?:[A-Za-zÀ-ú]+:\s*)?(.{2,34}?)\s+(?:em|no|nos|nas|na)\s+(.+)$/);if(!m)return;
+   var E=extract(m[2].replace(/^(\d{1,2})/,'GPIO $1').replace(/\/(\d{1,2})/g,'/$1'));if(!E.pins.length)return;
+   var lab=m[1].replace(/^(ou|e)\s+/i,'').trim();if(/→/.test(lab))return;
+   var tail=m[2].match(/→.*$/);if(tail&&/GND/i.test(tail[0])&&E.pins.indexOf('GND')<0)E.pins.push('GND');
+   if(E.extra&&E.extra.length>1)lab=lab+' · '+E.extra.replace(/→/g,'→');
+   var bi=blocks.indexOf(lab);if(bi<0){blocks.push(lab);bi=blocks.length-1}
+   E.pins.forEach(function(p){if(pins.indexOf(p)<0)pins.push(p);wires.push([p,bi])});
+  });
+  if(wires.length<2||wires.length>14||blocks.length>8||pins.length>9)return null;
+  var s=build3(pins,blocks,wires,'ESP32',1);s.auto=4;return s
+ }catch(e){return null}}
+function none(d){
+ var l=(d.secs||[]).filter(function(x){return x.k==='lig'})[0];var t=l?l.h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
+ if(l&&l.h.indexOf('<table')>=0){var doc=new DOMParser().parseFromString(l.h,'text/html'),tot=0,rows=doc.querySelectorAll('tbody tr');for(var r=0;r<rows.length;r++){var ee=extract(rows[r].textContent.replace(/\s+/g,' '));ee.pins.forEach(function(p){if(p!=='GND')tot++})}if(rows.length&&tot===0)return true}
+ if(!l||/sem ligações|nenhuma ligação externa|^nenhuma|nada além|nenhum (fio|componente)|só o esp32|a placa já é|tudo está na placa|câmera já vem/i.test(t)||/Nenhuma/.test(t.slice(0,12)))return true;return false}
+window.SCHEMES={scenes:S,render:render,auto:function(d){return auto(d)||auto2(d)||auto3(d)},none:none};
 })();

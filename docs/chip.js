@@ -319,9 +319,9 @@ R.p=function(r){
     var pid=powerOf(p),pw=PWBY[pid]||{n:'Vários poderes',c:'#8A7B6B'},isd=has(S.done,n);
     var intro=plain((d.intro||'')+sec(by,'intro'));
     var h=(window.ART?'<figure class="cvf">'+(function(){try{return window.ART.cover(d,n)}catch(e){return ''}})()+'</figure>':'')+'<div class="ph2" style="--c:'+pw.c+'"><span class="pn">Projeto '+n+'</span><h1>'+esc(d.t)+'</h1><div class="pm"><span>'+esc(A.LV[d.ng]||'')+'</span><span>'+esc(d.tempo)+'</span><span>'+pw.n+'</span></div><button class="star2" id="fv" aria-label="Favorito">'+(has(S.fav,n)?'★':'☆')+'</button></div>';
+    h+='<div class="card hl fim"><b>O que você terá no final</b><p>'+esc(firstSent(intro,260))+'</p></div>';
     h+=(window.ART?(function(){try{return window.ART.strip(d,S.mat[n]||[])}catch(e){return ''}})():'');
     h+='<button class="btn" id="bn">'+(isd?'Refazer o passo a passo':'Começar o passo a passo')+'</button>';
-    h+='<div class="card hl"><b>O que você terá no final</b><p>'+esc(firstSent(intro,260))+'</p></div>';
     if(d.ensina)h+='<div class="card"><b>Você vai aprender</b><p>'+esc(d.ensina)+'</p></div>';
     if(d.svg)h+='<div class="sh"><h3>Como funciona</h3></div><figure class="fig">'+d.svg+'</figure>';
     var ms=S.mat[n]||(S.mat[n]=[]);
