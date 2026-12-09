@@ -27,7 +27,7 @@ function home(){
   var TOT=M.projects.length,done=S.done.length;
   var hero=proj(feat),hc=cover(feat);
   var h='<div class="hm">';
-  h+='<header class="hmt"><div class="hmb"><i>'+IC('chip',20)+'</i><span>Dossiê <b>ESP32</b></span></div><div class="hmp"><b>'+done+'</b> de '+TOT+'</div></header>';
+  h+='<header class="hmt"><div class="hmb"><i>'+IC('chip',20)+'</i><span>Bancada <b>ESP32</b></span></div><div class="hmp"><b>'+done+'</b> de '+TOT+'</div></header>';
   h+='<h1 class="hmh">O que vamos montar hoje?</h1>';
   h+='<button class="hms" data-go="proj"><span>'+IC('search',20)+'</span>Buscar entre '+TOT+' projetos</button>';
   h+='<button class="hmx" data-p="'+feat+'"><span class="hmxi">'+(hc?'<img alt="" src="'+hc+'">':'')+'</span><span class="hmxs"></span><span class="hmxt"><em>Comece por aqui</em><b>'+esc(hero.t||'')+'</b><small>'+esc(hero.tempo||'')+' · Iniciante</small><u>Começar este projeto</u></span></button>';
