@@ -75,6 +75,13 @@ function prepHtml(){
   '<li><b>Escolha a placa.</b> Em Ferramentas, Placa, selecione "ESP32 Dev Module".</li>'+
   '<li><b>Ligue a placa no USB</b> e escolha a porta em Ferramentas, Porta. Se a porta não aparecer, troque o cabo: alguns só carregam e não passam dados.</li></ol>';
 }
+function probCards(h){
+  var t=document.createElement('div');t.innerHTML=h;var tb=t.querySelector('table');if(!tb)return h;
+  var hd=[].map.call(tb.querySelectorAll('th'),function(x){return x.textContent});
+  var out=[].map.call(tb.querySelectorAll('tbody tr'),function(tr){var c=[].map.call(tr.children,function(x){return x.innerHTML});
+    return '<div class="gdc"><b>'+c[0]+'</b>'+c.slice(1).map(function(v,k){return '<p><small>'+esc(hd[k+1]||'')+'</small>'+v+'</p>'}).join('')+'</div>'}).join('');
+  return out;
+}
 function guide(r){
   var n=r.n;view.innerHTML='<div class="empty">Carregando…</div>';
   A.fetchJSON('p/'+(n<10?'0'+n:''+n)+'.json').then(function(d){
@@ -125,7 +132,7 @@ function guide(r){
       q('#bpv').onclick=function(){if(i>0){i--;draw()}};
       if(q('#nx'))q('#nx').onclick=function(){if(pg.k==='st'){var st=S.step[n]||(S.step[n]=[]);if(st.indexOf(pg.i)<0){st.push(pg.i);A.save()}}if(i<tot-1){i++;draw()}};
       if(q('#ok'))q('#ok').onclick=function(){i++;draw()};
-      if(q('#no'))q('#no').onclick=function(){var pr=sec('prob');q('#pr').innerHTML='<h3>Vamos achar o problema</h3><div class="gdx">'+(pr||'<p>Confira se todos os fios estão firmes e se o código foi enviado sem erro.</p>')+'</div><button class="btn ghost" id="dg" style="width:100%;justify-content:center;margin-top:10px">Pedir ajuda ao Mentor IA</button>';q('#dg').onclick=function(){go({t:'diag'})};this.style.display='none'};
+      if(q('#no'))q('#no').onclick=function(){var pr=sec('prob');q('#pr').innerHTML='<h3>Vamos achar o problema</h3><div>'+(pr?probCards(pr):'<p class="gdx">Confira se todos os fios estão firmes e se o código foi enviado sem erro.</p>')+'</div><button class="btn ghost" id="dg" style="width:100%;justify-content:center;margin-top:10px">Pedir ajuda ao Mentor IA</button>';q('#dg').onclick=function(){go({t:'diag'})};this.style.display='none'};
       if(q('#fin'))q('#fin').onclick=function(){if(!has(S.done,n))A.toggle(S.done,n);A.toast('Projeto '+n+' concluído');this.textContent='Concluído'};
       if(q('#pj'))q('#pj').onclick=function(){go({t:'p',n:n})};
       if(pg.k==='cod'&&A.afterTab)A.afterTab('cod',q('#cd'),d);
