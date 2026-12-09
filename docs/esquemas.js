@@ -62,6 +62,7 @@ function modDraw(m,nw){
   return s+'</g>';
 }
 function render(sc,upTo){
+ var st0=0;sc.steps.forEach(function(st,i){if(i<=upTo&&st.restart)st0=i});if(st0>0){var ps=sc.steps[st0].pins;sc={pins:ps||sc.pins,bb:null,board:sc.board,steps:sc.steps.map(function(st,i){return i<st0?{t:st.t,add:[]}:st})}}
   var g=G(sc.bb),h=sc.bb?316:250;sc.steps.forEach(function(st){(st.add||[]).forEach(function(e){if(e.m&&!sc.bb)h=Math.max(h,(e.m.y||150)+Math.max(e.m.h||0,84)+14)})});
   var s='<svg viewBox="0 0 360 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de ligação">'+(window.PECAS?PECAS.defs:'')+'<style>.nw{filter:drop-shadow(0 0 3px #ff7a00)}.nw>*{stroke-opacity:1}</style>'+board(sc);
   if(sc.bb)s+=bbDraw(sc);
@@ -112,6 +113,65 @@ S[4]={pins:['3V3','GPIO4','GND'],mods:[{id:'dht',x:110,w:140}],steps:[
  {t:'Sensor DHT22: ligue o 3V3 em VCC (+), o GPIO 4 em DATA (OUT) e o GND em GND (−). Leia os nomes impressos no seu sensor. Se ele tiver 4 pernas, a terceira não é usada; sem placa, ligue um resistor de 10 kΩ entre VCC e DATA.',add:[{m:{id:'dht',x:110,w:140,name:'Sensor DHT22',pins:['VCC (+)','DATA','GND (−)'],c:'#1c7ed6'}},{w:['p:3V3','m:dht:0'],c:'r'},{w:['p:GPIO4','m:dht:1'],c:'o'},{w:['p:GND','m:dht:2'],c:'g'}]}]};
 S[5]={pins:['GND','3V3','GPIO22','GPIO21'],mods:[{id:'oled',x:90,w:180}],steps:[
  {t:'Display OLED: ligue GND em GND, 3V3 em VCC, GPIO 22 em SCL e GPIO 21 em SDA. A ordem dos pinos muda de um display para outro, então siga sempre os nomes impressos.',add:[{m:{id:'oled',x:90,w:180,name:'Display OLED',pins:['GND','VCC','SCL','SDA'],c:'#212529'}},{w:['p:GND','m:oled:0'],c:'g'},{w:['p:3V3','m:oled:1'],c:'r'},{w:['p:GPIO22','m:oled:2'],c:'y'},{w:['p:GPIO21','m:oled:3'],c:'b'}]}]};
+function MD(id,x,w,y,name,pins,c){var m={id:id,x:x,w:w,name:name,pins:pins,c:c||'#1c7ed6'};if(y)m.y=y;return {m:m}}
+function BME(id,x,w,y){return MD(id,x,w,y,'Sensor BME280',['VCC','GND','SCL','SDA'],'#1c7ed6')}
+function bmeW(id,v,g,sc,sd){return [{w:['p:'+v,'m:'+id+':0'],c:'r'},{w:['p:'+g,'m:'+id+':1'],c:'g'},{w:['p:'+sc,'m:'+id+':2'],c:'y'},{w:['p:'+sd,'m:'+id+':3'],c:'b'}]}
+function DIV(id1,id2,x,y,pin,top,topId,topIdx,gnd){return [MD(id1,x,90,y,'Resistor 100 kΩ',['Ponta A','Ponta B'],'#7a4a1d'),MD(id2,x+100,90,y,'Resistor 100 kΩ',['Ponta A','Ponta B'],'#7a4a1d')]}
+var BMET='Sensor BME280: VCC no 3V3, GND no GND, SDA no GPIO 21 e SCL no GPIO 22. Siga os nomes impressos no módulo.';
+S[16]={pins:['3V3','GND','GPIO21','GPIO22','GPIO26'],steps:[
+ {t:BMET,add:[BME('bm',10,200)].concat(bmeW('bm','3V3','GND','GPIO22','GPIO21'))},
+ {t:'LED com resistor de 330 Ω: perna comprida (+) no GPIO 26 e perna curta (−) no GND.',add:[LB('ld',230),{w:['p:GPIO26','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]}]};
+S[17]={pins:['3V3','GND','GPIO21','GPIO22','GPIO26','GPIO27'],steps:[
+ {t:BMET,add:[BME('bm',10,200)].concat(bmeW('bm','3V3','GND','GPIO22','GPIO21'))},
+ {t:'Relé: o pino de sinal (IN) vai no GPIO 26 e o GND do módulo no GND. Ligue o VCC do módulo como a etiqueta dele pede (a maioria usa 5 V). A carga (lâmpada, bomba) vai nos contatos do relé, com fonte própria.',add:[MD('rl',6,120,275,'Módulo relé',['IN','GND'],'#2b8a3e'),{w:['p:GPIO26','m:rl:0'],c:'o'},{w:['p:GND','m:rl:1'],c:'g'}]},
+ {t:'Botão: um lado no GPIO 27 e o outro no GND. Não precisa de resistor, a placa tem um interno.',add:[MD('bt',150,110,275,'Botão',['Lado A','Lado B'],'#495057'),{w:['p:GPIO27','m:bt:0'],c:'b'},{w:['p:GND','m:bt:1'],c:'g'}]}]};
+S[24]={pins:['3V3','GND','GPIO21','GPIO22','GPIO26'],steps:[
+ {t:'LED com resistor de 330 Ω: perna comprida (+) no GPIO 26 e perna curta (−) no GND. Se preferir controlar um aparelho, troque o LED por um módulo de relé com o sinal (IN) no GPIO 26.',add:[LB('ld',10),{w:['p:GPIO26','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]},
+ {t:'Opcional: sensor BME280 no GPIO 21 (SDA) e GPIO 22 (SCL), VCC no 3V3 e GND no GND.',add:[BME('bm',120,200)].concat(bmeW('bm','3V3','GND','GPIO22','GPIO21'))}]};
+S[29]={pins:['3V3','GND','GPIO27','GPIO34'],steps:[
+ {t:'Placa transmissora, botão: um lado no GPIO 27 e o outro no GND.',add:[MD('bt',6,110,150,'Botão',['Lado A','Lado B'],'#495057'),{w:['p:GPIO27','m:bt:0'],c:'b'},{w:['p:GND','m:bt:1'],c:'g'}]},
+ {t:'Placa transmissora, potenciômetro: uma ponta no 3V3, a outra no GND e a perna do meio no GPIO 34.',add:[MD('pt',130,150,150,'Potenciômetro',['Ponta','Meio','Ponta'],'#7048e8'),{w:['p:3V3','m:pt:0'],c:'r'},{w:['p:GPIO34','m:pt:1'],c:'y'},{w:['p:GND','m:pt:2'],c:'g'}]},
+ {restart:1,pins:['GPIO18','GND'],t:'Agora o segundo ESP32, o receptor: LED com resistor de 330 Ω, perna comprida (+) no GPIO 18 e perna curta (−) no GND.',add:[LB('ld',130),{w:['p:GPIO18','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]}]};
+var LORA=['3V3','GND','GPIO5','GPIO14','GPIO18','GPIO19','GPIO23','GPIO26'];
+function loraAdd(){return [MD('lr',6,250,150,'Módulo LoRa',['VCC','GND','SCK','MISO','MOSI','NSS','RST','DIO0'],'#c2255c'),{w:['p:3V3','m:lr:0'],c:'r'},{w:['p:GND','m:lr:1'],c:'g'},{w:['p:GPIO18','m:lr:2'],c:'y'},{w:['p:GPIO19','m:lr:3'],c:'gr'},{w:['p:GPIO23','m:lr:4'],c:'b'},{w:['p:GPIO5','m:lr:5'],c:'o'},{w:['p:GPIO14','m:lr:6'],c:'p'},{w:['p:GPIO26','m:lr:7'],c:'w'}]}
+var LORAT='Módulo LoRa: VCC no 3V3 (ponha um capacitor de 100 µF perto, entre VCC e GND), GND no GND, SCK no GPIO 18, MISO no GPIO 19, MOSI no GPIO 23, NSS no GPIO 5, RST no GPIO 14 e DIO0 no GPIO 26.';
+S[35]={pins:LORA.concat(['GPIO21','GPIO22']),steps:[
+ {t:'Nó sensor, módulo LoRa: '+LORAT.slice(13),add:loraAdd()},
+ {t:'Nó sensor, BME280: VCC no 3V3, GND no GND, SDA no GPIO 21 e SCL no GPIO 22.',add:[BME('bm',6,170,270)].concat(bmeW('bm','3V3','GND','GPIO22','GPIO21'))},
+ {restart:1,pins:LORA,t:'Agora o gateway (o outro ESP32 com LoRa): a ligação do módulo é a mesma do nó sensor. Ele não leva BME280.',add:loraAdd()}]};
+S[37]={pins:['GPIO26','GND','GPIO27'],steps:[
+ {t:'Em cada placa: LED com resistor de 330 Ω, perna comprida (+) no GPIO 26 e perna curta (−) no GND. Também dá para usar o LED que já vem na placa (GPIO 2) e não montar nada.',add:[LB('ld',10),{w:['p:GPIO26','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]},
+ {t:'Em um dos nós: botão com um lado no GPIO 27 e o outro no GND.',add:[MD('bt',140,110,150,'Botão',['Lado A','Lado B'],'#495057'),{w:['p:GPIO27','m:bt:0'],c:'b'},{w:['p:GND','m:bt:1'],c:'g'}]}]};
+S[39]={pins:['GPIO4','GND'],steps:[
+ {t:'LED com resistor de 330 Ω: perna comprida (+) no GPIO 4 e perna curta (−) no GND. Se preferir, use o LED RGB que já vem na placa (GPIO 8) e não monte nada.',add:[LB('ld',130),{w:['p:GPIO4','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]}]};
+S[46]={pins:['3V3','GND','GPIO4','GPIO5','GPIO6','GPIO26'],steps:[
+ {t:'Microfone INMP441: VDD no 3V3, GND no GND e também o L/R no GND, SCK no GPIO 4, WS no GPIO 5 e SD no GPIO 6.',add:[MD('mic',6,240,150,'Microfone INMP441',['VDD','GND','L/R','SCK','WS','SD'],'#1c7ed6'),{w:['p:3V3','m:mic:0'],c:'r'},{w:['p:GND','m:mic:1'],c:'g'},{w:['p:GND','m:mic:2'],c:'g'},{w:['p:GPIO4','m:mic:3'],c:'y'},{w:['p:GPIO5','m:mic:4'],c:'b'},{w:['p:GPIO6','m:mic:5'],c:'o'}]},
+ {t:'LED com resistor de 330 Ω (ou módulo de relé com o sinal IN): perna comprida (+) no GPIO 26 e perna curta (−) no GND.',add:[LB('ld',260,'#c92a2a'),{w:['p:GPIO26','m:ld:0'],c:'gr'},{w:['p:GND','m:ld:1'],c:'g'}]}]};
+function LDRS(pin){return [MD('ls',6,150,150,'Sensor de luz (fototransistor)',['Perna A','Perna B'],'#a07a35'),MD('r10',170,150,150,'Resistor 10 kΩ',['Ponta A','Ponta B'],'#7a4a1d'),{w:['p:3V3','m:ls:0'],c:'r'},{w:['p:'+pin,'m:ls:1'],c:'o'},{w:['m:ls:1','m:r10:0'],c:'o'},{w:['p:GND','m:r10:1'],c:'g'}]}
+var LDT='Agora o segundo ESP32, o receptor: o sensor de luz (fototransistor) com uma perna no 3V3 e a outra no GPIO 34, e um resistor de 10 kΩ entre o GPIO 34 e o GND. Se não responder, inverta as pernas do sensor.';
+var TXT='Transmissor: GPIO 4, resistor de 220 Ω, LED (perna comprida +) e GND. Aponte o LED para o sensor, a 10 a 50 cm, com pouca luz ambiente.';
+S[67]={pins:['GPIO4','GND'],steps:[
+ {t:TXT,add:[MD('ld',130,100,150,'LED + resistor 220 Ω',['+ (longa)','− (curta)'],'#c92a2a'),{w:['p:GPIO4','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]},
+ {restart:1,pins:['3V3','GND','GPIO34'],t:LDT,add:LDRS('GPIO34')}]};
+S[69]={pins:['GPIO4','GND'],steps:[
+ {t:TXT+' Um tubo escuro (canudo preto) em volta ajuda a direcionar a luz.',add:[MD('ld',130,100,150,'LED + resistor 220 Ω',['+ (longa)','− (curta)'],'#c92a2a'),{w:['p:GPIO4','m:ld:0'],c:'o'},{w:['p:GND','m:ld:1'],c:'g'}]},
+ {restart:1,pins:['3V3','GND','GPIO34'],t:LDT,add:LDRS('GPIO34')}]};
+function BATD(pin,txt){return {t:txt,add:[MD('bat',6,100,150,'Bateria',['+','−'],'#e03131'),MD('ra',130,90,150,'100 kΩ',['A','B'],'#7a4a1d'),MD('rb',240,90,150,'100 kΩ',['A','B'],'#7a4a1d'),{w:['m:bat:0','m:ra:0'],c:'r'},{w:['p:'+pin,'m:ra:1'],c:'o'},{w:['m:ra:1','m:rb:0'],c:'o'},{w:['p:GND','m:rb:1'],c:'g'},{w:['p:GND','m:bat:1'],c:'g'}]}}
+S[89]={pins:['GPIO34','GND'],steps:[BATD('GPIO34','Leitura da bateria: o positivo (+) vai em um resistor de 100 kΩ. A outra ponta dele vai no GPIO 34 e em um segundo resistor de 100 kΩ, que termina no GND. O negativo (−) da bateria vai no GND. Nunca ligue a bateria direto no GPIO. A alimentação do ESP32 pelo VIN não aparece no desenho: siga a dica de segurança do projeto.')]};
+S[220]={pins:['GPIO35','GND'],steps:[BATD('GPIO35','Leitura da bateria: o positivo (+) vai em um resistor de 100 kΩ. A outra ponta dele vai no GPIO 35 e em um segundo resistor de 100 kΩ, que termina no GND. O negativo (−) da bateria vai no GND. Nunca ligue a bateria direto no GPIO.')]};
+S[230]={pins:['GPIO34','GND'],steps:[{t:'Sensor de falta de energia: o + de 5 V do carregador vai em um resistor de 10 kΩ. A outra ponta dele vai no GPIO 34 e em um segundo resistor de 10 kΩ, que termina no GND. O − do carregador também vai no GND.',add:[MD('ch',6,100,150,'Entrada do carregador',['+ 5 V','−'],'#e03131'),MD('ra',130,90,150,'10 kΩ',['A','B'],'#7a4a1d'),MD('rb',240,90,150,'10 kΩ',['A','B'],'#7a4a1d'),{w:['m:ch:0','m:ra:0'],c:'r'},{w:['p:GPIO34','m:ra:1'],c:'o'},{w:['m:ra:1','m:rb:0'],c:'o'},{w:['p:GND','m:rb:1'],c:'g'},{w:['p:GND','m:ch:1'],c:'g'}]}]};
+S[322]={pins:['3V3','GND','GPIO5','GPIO18','GPIO23','GPIO19','GPIO22','GPIO25','GPIO21','GPIO4'],steps:[
+ {t:'Leitor RC522 (nunca em 5 V): 3.3V no 3V3, GND no GND, SDA (SS) no GPIO 5, SCK no GPIO 18, MOSI no GPIO 23, MISO no GPIO 19 e RST no GPIO 22.',add:[MD('rc',6,300,150,'Leitor RC522',['SDA','SCK','MOSI','MISO','RST','3.3V','GND'],'#1c7ed6'),{w:['p:GPIO5','m:rc:0'],c:'o'},{w:['p:GPIO18','m:rc:1'],c:'y'},{w:['p:GPIO23','m:rc:2'],c:'b'},{w:['p:GPIO19','m:rc:3'],c:'gr'},{w:['p:GPIO22','m:rc:4'],c:'p'},{w:['p:3V3','m:rc:5'],c:'r'},{w:['p:GND','m:rc:6'],c:'g'}]},
+ {t:'Display OLED: o GPIO 22 já está ocupado pelo leitor, então o OLED usa SDA no GPIO 21 e SCL no GPIO 4. VCC no 3V3 e GND no GND.',add:[MD('ol',120,200,260,'Display OLED',['GND','VCC','SCL','SDA'],'#212529'),{w:['p:GND','m:ol:0'],c:'g'},{w:['p:3V3','m:ol:1'],c:'r'},{w:['p:GPIO4','m:ol:2'],c:'y'},{w:['p:GPIO21','m:ol:3'],c:'b'}]},
+ {t:'Botão de recarga: um lado no GPIO 25 e o outro no GND.',add:[MD('bt',6,100,260,'Botão',['Lado A','Lado B'],'#495057'),{w:['p:GPIO25','m:bt:0'],c:'w'},{w:['p:GND','m:bt:1'],c:'g'}]}]};
+S[104]={pins:['3V3','GND','GPIO4'],steps:[
+ {t:'Placa transmissora, sensor DHT22: VCC no 3V3, DATA no GPIO 4 e GND no GND. Leia os nomes impressos no seu sensor.',add:[MD('dht',110,140,150,'Sensor DHT22',['VCC (+)','DATA','GND (−)'],'#1c7ed6'),{w:['p:3V3','m:dht:0'],c:'r'},{w:['p:GPIO4','m:dht:1'],c:'o'},{w:['p:GND','m:dht:2'],c:'g'}]},
+ {restart:1,pins:[],t:'Segundo ESP32, o receptor: não tem nenhuma ligação. Só o cabo USB no computador, para ler o Monitor Serial.',add:[]}]};
+S[542]={pins:['GPIO34','3V3','GND'],steps:[
+ {t:'Placa do sensor, ímã e sensor magnético (reed): um lado no GPIO 34 e o outro no GND.',add:[MD('rd',6,130,150,'Sensor magnético (reed)',['Lado A','Lado B'],'#495057'),{w:['p:GPIO34','m:rd:0'],c:'b'},{w:['p:GND','m:rd:1'],c:'g'}]},
+ {t:'O GPIO 34 não tem pull-up interno: ponha um resistor de 10 kΩ entre o GPIO 34 e o 3V3.',add:[MD('pu',150,120,150,'Resistor 10 kΩ (pull-up)',['Ponta A','Ponta B'],'#7a4a1d'),{w:['p:3V3','m:pu:0'],c:'r'},{w:['p:GPIO34','m:pu:1'],c:'o'}]},
+ {restart:1,pins:[],t:'A placa central não tem nenhuma ligação externa: só alimentação por USB.',add:[]}]};
+
 S[13]=JSON.parse(JSON.stringify(S[5]));
 S[6]={pins:['GPIO25','GND'],mods:[{id:'bz',x:140,w:80}],steps:[
  {t:'Buzzer: ligue o GPIO 25 ao positivo (+), que costuma ter um sinal de + ou a perna mais comprida, e o GND ao negativo (−). Para volume menor, ponha um resistor de 100 Ω em série.',add:[{m:{id:'bz',x:140,w:80,name:'Buzzer',pins:['+','−'],c:'#343a40'}},{w:['p:GPIO25','m:bz:0'],c:'o'},{w:['p:GND','m:bz:1'],c:'g'}]}]};
