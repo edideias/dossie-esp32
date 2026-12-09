@@ -91,22 +91,18 @@ S[1]={pins:['GPIO25','GPIO26','GPIO27','GND'],bb:{},steps:[
  {t:'LED amarelo, do mesmo jeito: resistor entre as colunas 5 e 6, LED nas colunas 6 (+) e 7 (−), fio do GPIO 26 na coluna 5 e fio da coluna 7 ao trilho azul.',add:ledGroup(5,6,7,'GPIO26','yellow')},
  {t:'LED verde: resistor entre as colunas 9 e 10, LED nas colunas 10 (+) e 11 (−), fio do GPIO 27 na coluna 9 e fio da coluna 11 ao trilho azul.',add:ledGroup(9,10,11,'GPIO27','green')},
  {t:'Confira: em cada LED, a perna comprida fica do lado do resistor, e a perna curta do lado do fio que vai ao trilho azul. Se algum estiver ao contrário, tire e vire o LED.',add:[]}]};
-S[2]={pins:['GND','GPIO27','GPIO26'],bb:{},steps:[
- {t:'Ligue o pino GND ao trilho azul (−) com um fio preto.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
- {t:'Espete o botão atravessando o vão do meio da protoboard, nas colunas 3 e 5. Se ele parecer sempre apertado quando estiver pronto, gire o botão um quarto de volta.',add:[{btn:3}]},
- {t:'Ligue o GND ao lado de baixo do botão (coluna 3) e o GPIO 27 ao lado de cima (coluna 5).',add:[{w:['p:GND','h:3,B,3'],c:'g'},{w:['p:GPIO27','h:5,T,0'],c:'b'}]},
- {t:'LED: perna comprida (+) na coluna 10 e curta (−) na coluna 11. Resistor de 330 Ω entre as colunas 9 e 10. Fio do GPIO 26 na coluna 9 e fio da coluna 11 ao trilho azul.',add:ledGroup(9,10,11,'GPIO26','red')}]};
-S[7]={pins:['3V3','GND','GPIO35','GPIO18'],bb:{},steps:[
- {t:'Ligue o 3V3 ao trilho vermelho (+) e o GND ao trilho azul (−).',add:[{w:['p:3V3','r:+:1'],c:'r'},{w:['p:GND','r:-:2'],c:'g'}]},
- {t:'Sensor de luz (LDR): uma perna na coluna 4 e outra na coluna 5. Ele não tem lado certo. Ligue a coluna 4 ao trilho vermelho (+).',add:[{ldr:['4,T,2','5,T,2']},{w:['h:4,T,0','r:+:4'],c:'r'}]},
- {t:'Resistor de 10 kΩ entre as colunas 5 e 6, e a coluna 6 ao trilho azul (−). Depois ligue o GPIO 35 à coluna 5, onde o LDR e o resistor se encontram.',add:[{res:['5,T,4','6,T,4'],band:'10k'},{w:['h:6,T,0','r:-:6'],c:'g'},{w:['p:GPIO35','h:5,T,0'],c:'o'}]},
- {t:'LED da luz noturna: resistor de 330 Ω entre as colunas 9 e 10, LED nas colunas 10 (+) e 11 (−), fio do GPIO 18 na coluna 9 e fio da coluna 11 ao trilho azul.',add:ledGroup(9,10,11,'GPIO18','yellow')}]};
-S[10]={pins:['GPIO26','GND'],bb:{},steps:[
- {t:'Ligue o GND ao trilho azul (−). Se preferir, use só o LED que já vem na placa (GPIO 2) e pule a montagem.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
- {t:'LED: perna comprida (+) na coluna 6 e curta (−) na coluna 7. Resistor de 330 Ω entre as colunas 5 e 6. Fio do GPIO 26 na coluna 5 e fio da coluna 7 ao trilho azul.',add:ledGroup(5,6,7,'GPIO26','red')}]};
-S[3]={pins:['GPIO18','GND','3V3','GPIO34'],bb:{n:5,x:34},steps:[
- {t:'Ligue o GND ao trilho azul (−) da pequena protoboard.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
- {t:'LED: resistor de 330 Ω entre as colunas 1 e 2, LED nas colunas 2 (+) e 3 (−). Fio do GPIO 18 na coluna 1 e fio da coluna 3 ao trilho azul.',add:ledGroup(1,2,3,'GPIO18','red')},
+function LB(id,x,col){return {m:{id:id,x:x,w:96,name:'LED + resistor 330 Ω',pins:['+ (longa)','− (curta)'],c:col||'#c92a2a'}}}
+S[2]={pins:['GND','GPIO27','GPIO26'],steps:[
+ {t:'Botão: um lado vai no GPIO 27 e o outro no GND. Não importa qual é qual. Não precisa de resistor, a placa tem um interno.',add:[{m:{id:'bt',x:20,w:110,name:'Botão',pins:['Lado A','Lado B'],c:'#495057'}},{w:['p:GPIO27','m:bt:0'],c:'b'},{w:['p:GND','m:bt:1'],c:'g'}]},
+ {t:'LED com resistor de 330 Ω: a perna comprida (+) vai no GPIO 26 e a perna curta (−) no GND.',add:[LB('ld',240),{w:['p:GPIO26','m:ld:0'],c:'r'},{w:['p:GND','m:ld:1'],c:'g'}]}]};
+S[7]={pins:['3V3','GND','GPIO35','GPIO18'],steps:[
+ {t:'Sensor de luz (LDR): uma perna no 3V3 e a outra no GPIO 35. Ele não tem lado certo.',add:[{m:{id:'ld1',x:10,w:100,name:'LDR',pins:['Perna A','Perna B'],c:'#a07a35'}},{w:['p:3V3','m:ld1:0'],c:'r'},{w:['p:GPIO35','m:ld1:1'],c:'o'}]},
+ {t:'Resistor de 10 kΩ: uma ponta no GPIO 35 (junto com o LDR) e a outra no GND.',add:[{m:{id:'rs',x:120,w:100,name:'Resistor 10 kΩ',pins:['Ponta A','Ponta B'],c:'#7a4a1d'}},{w:['p:GPIO35','m:rs:0'],c:'o'},{w:['p:GND','m:rs:1'],c:'g'}]},
+ {t:'LED da luz noturna com resistor de 330 Ω: perna comprida (+) no GPIO 18 e perna curta (−) no GND.',add:[LB('ld2',244,'#c9a200'),{w:['p:GPIO18','m:ld2:0'],c:'y'},{w:['p:GND','m:ld2:1'],c:'g'}]}]};
+S[10]={pins:['GPIO26','GND'],steps:[
+ {t:'Se preferir, nem monte nada: o servidor pode usar o LED que já vem na placa (GPIO 2). Para usar um LED externo, ligue a perna comprida (+) com o resistor de 330 Ω ao GPIO 26 e a curta (−) ao GND.',add:[LB('ld',130),{w:['p:GPIO26','m:ld:0'],c:'r'},{w:['p:GND','m:ld:1'],c:'g'}]}]};
+S[3]={pins:['GPIO18','GND','3V3','GPIO34'],steps:[
+ {t:'LED com resistor de 330 Ω: a perna comprida (+) vai no GPIO 18 e a curta (−) no GND.',add:[LB('ld',10),{w:['p:GPIO18','m:ld:0'],c:'r'},{w:['p:GND','m:ld:1'],c:'g'}]},
  {t:'Potenciômetro: as pernas das pontas vão no 3V3 e no GND (a ordem só inverte o sentido do giro). A perna do meio vai no GPIO 34.',add:[{m:{id:'pot',x:190,w:150,name:'Potenciômetro',pins:['Ponta','Meio','Ponta'],c:'#7048e8'}},{w:['p:3V3','m:pot:0'],c:'r'},{w:['p:GPIO34','m:pot:1'],c:'o'},{w:['p:GND','m:pot:2'],c:'g'}]}]};
 S[4]={pins:['3V3','GPIO4','GND'],mods:[{id:'dht',x:110,w:140}],steps:[
  {t:'Sensor DHT22: ligue o 3V3 em VCC (+), o GPIO 4 em DATA (OUT) e o GND em GND (−). Leia os nomes impressos no seu sensor. Se ele tiver 4 pernas, a terceira não é usada; sem placa, ligue um resistor de 10 kΩ entre VCC e DATA.',add:[{m:{id:'dht',x:110,w:140,name:'Sensor DHT22',pins:['VCC (+)','DATA','GND (−)'],c:'#1c7ed6'}},{w:['p:3V3','m:dht:0'],c:'r'},{w:['p:GPIO4','m:dht:1'],c:'o'},{w:['p:GND','m:dht:2'],c:'g'}]}]};
