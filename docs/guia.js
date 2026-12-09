@@ -99,13 +99,15 @@ function guide(r){
     var pages=[];
     if(!prepDone)pages.push({k:'prep'});
     pages.push({k:'mat'});
+    var AS=null;try{if(!SC&&window.SCHEMES&&SCHEMES.autoSteps)AS=SCHEMES.autoSteps(d)}catch(e){}
+    if(AS)AS.list.forEach(function(x,j){pages.push({k:'st',i:100+j,aw:j,h:x.t})});
     steps.forEach(function(s,i){pages.push({k:'st',i:i,h:s})});
     if(!steps.length&&d.svg)pages.push({k:'lig'});
     pages.push({k:'cod'});pages.push({k:'test'});pages.push({k:'fim'});
     var i=Math.min(r.i||0,pages.length-1);
     var dg='';try{dg=window.ART?window.ART.diagram(d):''}catch(e){}
-    try{if(!SC&&window.SCHEMES){var AU=SCHEMES.auto(d);if(AU)dg='<div class="autof">'+SCHEMES.render(AU,0)+(AU.extra||[]).map(function(x,k){return '<p class="autoc">Continuação ('+(k+2)+')</p>'+SCHEMES.render(x,0)}).join('')+(AU.partial||AU.auto>=3?'<p class="autoc">Este mapa mostra as ligações da placa. Fonte, bateria e carga (relé, motor, lâmpada) estão descritas no texto do projeto.</p>':'')+'</div>'}}catch(e){}
-    try{if(!SC&&dg.indexOf('autof')<0&&window.SCHEMES&&SCHEMES.none(d))dg='<div class="autof nowire">'+(window.PECAS?'<div class="nwi">'+PECAS.svg('esp',undefined,120,96)+PECAS.svg('usb',undefined,120,96)+'</div>':'')+'<p><b>Sem ligação externa.</b> Neste projeto basta a placa conectada ao USB.</p></div>'}catch(e){}
+    try{if(!SC&&!AS&&window.SCHEMES){var AU=SCHEMES.auto(d);if(AU)dg='<div class="autof">'+SCHEMES.render(AU,0)+(AU.extra||[]).map(function(x,k){return '<p class="autoc">Continuação ('+(k+2)+')</p>'+SCHEMES.render(x,0)}).join('')+(AU.partial||AU.auto>=3?'<p class="autoc">Este mapa mostra as ligações da placa. Fonte, bateria e carga (relé, motor, lâmpada) estão descritas no texto do projeto.</p>':'')+'</div>'}}catch(e){}
+    try{if(!SC&&!AS&&dg.indexOf('autof')<0&&window.SCHEMES&&SCHEMES.none(d))dg='<div class="autof nowire">'+(window.PECAS?'<div class="nwi">'+PECAS.svg('esp',undefined,120,96)+PECAS.svg('usb',undefined,120,96)+'</div>':'')+'<p><b>Sem ligação externa.</b> Neste projeto basta a placa conectada ao USB.</p></div>'}catch(e){}
     try{if(dg.indexOf('autof')>=0&&dg.indexOf('nowire')<0&&window.__aup)dg=dg+''}catch(e){}
         window.__au=null;if(dg.indexOf('autof')>=0){var wi=-1;steps.forEach(function(t,k){if(wi<0&&/ligue|liga|monte|encaixe|conecte|plug|sensor|módulo|placa|buzzer|fio/i.test(String(t).replace(/<[^>]+>/g,' ')))wi=k});window.__au={i:wi<0?0:wi}}
     function draw(){
@@ -118,11 +120,13 @@ function guide(r){
         h+='<details class="gdd"><summary>Para que serve cada peça</summary><p>Toque nas palavras sublinhadas dos próximos passos para ver o que cada termo significa.</p></details>';
       }
       else if(pg.k==='st'){
-        var st=S.step[n]||(S.step[n]=[]),used=usedParts(pg.h,d.mat);
-        h+='<div class="gds">Passo '+(pg.i+1)+' de '+steps.length+'</div><div class="gdx">'+friendly(pg.h)+'</div>';
+        var st=S.step[n]||(S.step[n]=[]),used=pg.aw!==undefined?[]:usedParts(pg.h,d.mat);
+        if(pg.aw!==undefined){var X=AS.list[pg.aw];h+='<div class="gds">Ligação '+(pg.aw+1)+' de '+AS.n+(X.part?' · placa '+X.part:'')+'</div><div class="gdx">'+X.t+'</div><figure class="fig gds2">'+SCHEMES.render(X.sc,X.k)+'</figure>';
+          if(pg.aw===AS.n-1){h+='<p class="autoc">Pronto: todos os fios do desenho estão ligados. Confira com o desenho completo acima.</p>'+(AS.skip.length?'<div class="card hl"><b>Também ligue (não aparece no desenho)</b><ul>'+AS.skip.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+(AS.partial?'<p class="autoc">Fonte, bateria e carga (relé, motor, lâmpada) estão descritas na tabela de ligações do projeto.</p>':'')}}
+        else{h+='<div class="gds">Passo '+(pg.i+1)+' de '+steps.length+'</div><div class="gdx">'+friendly(pg.h)+'</div>'}
         if(SC)h+='<figure class="fig gds2">'+SCHEMES.render(SC,pg.i)+'</figure>';
         if(used.length)h+='<div class="gdu"><small>Neste passo você usa</small><div>'+used.map(function(m){return '<span class="gdv">'+(window.PECAS?PECAS.forName(m.i,54,43):icon(m.i))+esc(m.i.replace(/\s*\(.*?\)/g,'').slice(0,28))+'</span>'}).join('')+'</div></div>';
-        if(dg&&!SC)h+='<details class="gdd"'+((/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)||(window.__au&&pg.i===window.__au.i))?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
+        if(dg&&!SC&&!AS)h+='<details class="gdd"'+((/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)||(window.__au&&pg.i===window.__au.i))?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
         h+='<label class="chk"><input type="checkbox" id="sd"'+(has(st,pg.i)?' checked':'')+'> Fiz este passo</label>';
       }
       else if(pg.k==='lig'){h+='<h2>Ligação</h2><figure class="fig">'+d.svg+'</figure>'}

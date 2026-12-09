@@ -220,14 +220,14 @@ function auto3(d){
   var doc=new DOMParser().parseFromString(l.h,'text/html'),tb=doc.querySelector('table');if(!tb)return null;
   var ths=tb.querySelectorAll('th');if(ths.length!==2)return null;var bd=ths[0].textContent.trim().slice(0,12),hs=espSide(ths[0].textContent,ths[1].textContent);
   if(hs===1)bd=ths[1].textContent.trim().slice(0,12);
-  var rows=tb.querySelectorAll('tbody tr'),blocks=[],wires=[],pins=[],skipped=0;
+  var rows=tb.querySelectorAll('tbody tr'),blocks=[],wires=[],pins=[],skipped=0,skip=[];
   for(var r=0;r<rows.length;r++){
    var td=rows[r].querySelectorAll('td');if(td.length!==2)return null;
    var a=td[0].textContent.replace(/\s+/g,' ').trim(),b=td[1].textContent.replace(/\s+/g,' ').trim();
    var QS=/^\(?(D\d\s*\(?)?\s*(GPIO ?\d|GND\b|3V3|3[,.]3 ?V|VIN(?![+\-−])\b|5 ?V\b|A0\b|U0[RT]\b|IO0\b)/i;var ea=QS.test(a)?extract(a):{pins:[],extra:'',pure:false},eb=QS.test(b)?extract(b):{pins:[],extra:'',pure:false},side=-1;
    if(ea.pins.length&&!eb.pins.length)side=0;else if(eb.pins.length&&!ea.pins.length)side=1;
    else if(ea.pins.length&&eb.pins.length){if(hs>=0)side=hs;else if(ea.pure&&!eb.pure)side=0;else if(eb.pure&&!ea.pure)side=1}
-   if(side<0){skipped++;continue}
+   if(side<0){skipped++;skip.push(a+' → '+b);continue}
    var E=side===0?ea:eb,O=side===0?b:a,txt=O;
    if(E.extra&&E.extra.length>1&&!/^(ou|via|com)?$/i.test(E.extra))txt=txt+' · '+E.extra;
    if(/\bou\b/i.test(side===0?a:b)&&E.pins.length>1)E={pins:[E.pins[0]]};
@@ -242,7 +242,7 @@ function auto3(d){
    if(cur.w.length&&(cur.p.length+np>8||cur.b.length+nb>8)){groups.push(cur);cur={p:[],b:[],w:[]}}
    if(cur.p.indexOf(w[0])<0)cur.p.push(w[0]);var bi=cur.b.indexOf(bt);if(bi<0){cur.b.push(bt);bi=cur.b.length-1}cur.w.push([w[0],bi])});
   groups.push(cur);
-  var sc=build3(groups[0].p,groups[0].b,groups[0].w,bd,skipped);sc.extra=groups.slice(1).map(function(g){return build3(g.p,g.b,g.w,bd,0)});return sc
+  var sc=build3(groups[0].p,groups[0].b,groups[0].w,bd,skipped);sc.skip=skip;sc.extra=groups.slice(1).map(function(g){return build3(g.p,g.b,g.w,bd,0)});return sc
  }catch(e){return null}}
 function build3(pins,blocks,wires,bd,skipped){
   var order={'3V3':-2,'VIN':-2,'GND':99};pins.sort(function(a,b){return (order[a]||0)-(order[b]||0)||(+a.replace(/\D/g,''))-(+b.replace(/\D/g,''))});
@@ -252,6 +252,40 @@ function build3(pins,blocks,wires,bd,skipped){
   var col={'GND':'g','3V3':'r','VIN':'r'},cyc=['b','o','y','gr','p'],ci=0,add=mods.map(function(m){return {m:m}});
   wires.forEach(function(w){add.push({w:['p:'+w[0],'m:b'+w[1]+':0'],c:col[w[0]]||cyc[ci++%cyc.length]})});
   return {pins:pins,steps:[{t:'',add:add}],auto:3,board:bd,partial:skipped>0}}
+
+var CN={g:'preto',r:'vermelho',o:'laranja',y:'amarelo',gr:'verde',b:'azul',p:'roxo',w:'cinza'};
+function pn(p){return p==='VIN'?'5V (VIN)':p.replace('GPIO','GPIO ')}
+function esc2(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function stepify(sc){
+  var out=[],mods={};
+  sc.steps[0].add.forEach(function(e){if(e.m)mods[e.m.id]=e.m});
+  var wires=sc.steps[0].add.filter(function(e){return e.w});
+  var per={};
+  wires.forEach(function(e){var id=e.w[1].split(':')[1],idx=+e.w[1].split(':')[2];(per[id]=per[id]||[]).push({p:e.w[0].slice(2),idx:idx,c:e.c})});
+  var order=Object.keys(mods);
+  if(sc.auto===1){
+    var m=mods[order[0]],ws=per[order[0]]||[];
+    ws.forEach(function(w,k){
+      var add=k===0?[{m:m}]:[];add.push({w:['p:'+w.p,'m:'+m.id+':'+w.idx],c:w.c});
+      out.push({t:'Fio <b>'+CN[w.c]+'</b>: do pino <b>'+pn(w.p)+'</b> da placa ao pino <b>'+esc2(m.pins[w.idx])+'</b> do módulo <b>'+esc2(m.name)+'</b>.',add:add});
+    });
+  }else{
+    order.forEach(function(id,k){
+      var m=mods[id],ws=per[id]||[];
+      var li=ws.map(function(w){return '<li>Fio <b>'+CN[w.c]+'</b>: pino <b>'+pn(w.p)+'</b> da placa → '+esc2(m.name)+'</li>'}).join('');
+      var add=[{m:m}].concat(ws.map(function(w){return {w:['p:'+w.p,'m:'+id+':0'],c:w.c}}));
+      out.push({t:'<b>Ligue: '+esc2(m.name)+'</b><ul>'+li+'</ul>',add:add});
+    });
+  }
+  return {pins:sc.pins,board:sc.board,steps:out};
+}
+function autoSteps(d){
+  var AU=auto(d)||auto2(d)||auto3(d);if(!AU)return null;
+  var scs=[AU].concat(AU.extra||[]),list=[];
+  scs.forEach(function(s,si){var sp=stepify(s);sp.steps.forEach(function(st,k){list.push({sc:sp,k:k,t:st.t,part:scs.length>1?si+1:0})})});
+  var tot=list.length;
+  return {list:list,skip:AU.skip||[],partial:!!AU.partial||AU.auto>=3,n:tot}
+}
 function auto4(d){
  try{
   var l=(d.secs||[]).filter(function(x){return x.k==='lig'})[0];if(!l||l.h.indexOf('<table')>=0)return null;
@@ -274,5 +308,5 @@ function none(d){
  var l=(d.secs||[]).filter(function(x){return x.k==='lig'})[0];var t=l?l.h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';
  if(l&&l.h.indexOf('<table')>=0){var doc=new DOMParser().parseFromString(l.h,'text/html'),tot=0,rows=doc.querySelectorAll('tbody tr');for(var r=0;r<rows.length;r++){var ee=extract(rows[r].textContent.replace(/\s+/g,' '));ee.pins.forEach(function(p){if(p!=='GND')tot++})}if(rows.length&&tot===0)return true}
  if(!l||/sem ligações|nenhuma ligação externa|^nenhuma|nada além|nenhum (fio|componente)|só o esp32|a placa já é|tudo está na placa|câmera já vem/i.test(t)||/Nenhuma/.test(t.slice(0,12)))return true;return false}
-window.SCHEMES={scenes:S,render:render,auto:function(d){return auto(d)||auto2(d)||auto3(d)},none:none};
+window.SCHEMES={scenes:S,render:render,auto:function(d){return auto(d)||auto2(d)||auto3(d)},none:none,autoSteps:autoSteps};
 })();
