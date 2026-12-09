@@ -12,7 +12,7 @@ function ptOf(sc,g,s){
   if(a[0]==='p')return pinPos(sc,a[1]);
   if(a[0]==='h'){var q=a[1].split(',');return hole(g,+q[0],q[1],+q[2])}
   if(a[0]==='r'){return rail(g,a[1],+a[2])}
-  if(a[0]==='m'){var m=mod(sc,a[1]),i=+a[2];return [m.x+(i+.5)*m.w/m.pins.length,150]}
+  if(a[0]==='m'){var m=mod(sc,a[1]),i=+a[2];return [m.x+(i+.5)*m.w/m.pins.length,(m.y||150)-4]}
 }
 function wire(p,q,c,nw){
   var d=(q[1]-p[1]);
@@ -38,7 +38,7 @@ function btn(g,c,nw){
 }
 function board(sc){
   var s='<rect x="10" y="6" width="340" height="46" rx="8" fill="#0e4a57"/><rect x="10" y="20" width="9" height="18" rx="2" fill="#b7bdc5"/><rect x="30" y="14" width="52" height="30" rx="4" fill="#111827"/><text x="56" y="33" font-size="9" fill="#9fd" text-anchor="middle" font-weight="700">ESP32</text><text x="14" y="49" font-size="7" fill="#9bd">USB</text>';
-  sc.pins.forEach(function(n){var p=pinPos(sc,n);s+='<rect x="'+(p[0]-24)+'" y="52" width="48" height="16" rx="8" fill="#ffc53d" stroke="#b8860b"/><text x="'+p[0]+'" y="63.2" font-size="8.5" font-weight="800" fill="#4a3300" text-anchor="middle">'+n.replace('GPIO','GPIO ')+'</text>'});
+  sc.pins.forEach(function(n){var p=pinPos(sc,n);var tw=Math.min(48,280/Math.max(sc.pins.length-1,1)-3);s+='<rect x="'+(p[0]-tw/2)+'" y="52" width="'+tw+'" height="16" rx="8" fill="#ffc53d" stroke="#b8860b"/><text x="'+p[0]+'" y="63.2" font-size="'+(sc.pins.length>6?7:8.5)+'" font-weight="800" fill="#4a3300" text-anchor="middle">'+n.replace('GPIO','GPIO ')+'</text>'});
   return s;
 }
 function bbDraw(sc){
@@ -53,12 +53,12 @@ function bbDraw(sc){
   return s;
 }
 function modDraw(m,nw){
-  var s='<g class="'+(nw?'nw':'')+'"><rect x="'+m.x+'" y="150" width="'+m.w+'" height="'+(m.h||70)+'" rx="8" fill="'+(m.c||'#1f3b73')+'"/><text x="'+(m.x+m.w/2)+'" y="'+(150+(m.h||70)-8)+'" font-size="9.5" font-weight="800" fill="#fff" text-anchor="middle">'+m.name+'</text>';
-  m.pins.forEach(function(p,i){var x=m.x+(i+.5)*m.w/m.pins.length;s+='<rect x="'+(x-5)+'" y="146" width="10" height="12" rx="2" fill="#ffc53d"/><text x="'+x+'" y="'+(172)+'" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">'+p+'</text>'});
+  var Y=m.y||150,s='<g class="'+(nw?'nw':'')+'"><rect x="'+m.x+'" y="'+Y+'" width="'+m.w+'" height="'+(m.h||70)+'" rx="8" fill="'+(m.c||'#1f3b73')+'"/><text x="'+(m.x+m.w/2)+'" y="'+(Y+(m.h||70)-8)+'" font-size="9.5" font-weight="800" fill="#fff" text-anchor="middle">'+m.name+'</text>';
+  m.pins.forEach(function(p,i){var x=m.x+(i+.5)*m.w/m.pins.length;s+='<rect x="'+(x-5)+'" y="'+(Y-4)+'" width="10" height="12" rx="2" fill="#ffc53d"/><text x="'+x+'" y="'+(Y+22)+'" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">'+p+'</text>'});
   return s+'</g>';
 }
 function render(sc,upTo){
-  var g=G(sc.bb),h=sc.bb&&!sc.bb.small?316:(sc.bb?316:250);
+  var g=G(sc.bb),h=sc.bb?316:250;sc.steps.forEach(function(st){(st.add||[]).forEach(function(e){if(e.m&&!sc.bb)h=Math.max(h,(e.m.y||150)+(e.m.h||70)+14)})});
   var s='<svg viewBox="0 0 360 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de ligação"><style>.nw{filter:drop-shadow(0 0 3px #ff7a00)}.nw>*{stroke-opacity:1}</style>'+board(sc);
   if(sc.bb)s+=bbDraw(sc);
   sc.steps.forEach(function(st,i){
@@ -115,5 +115,16 @@ S[9]={pins:['GPIO13','VIN','GND','3V3','GPIO34'],mods:[],steps:[
  {t:'Servo: o fio laranja ou amarelo (sinal) vai no GPIO 13, o vermelho no VIN (5 V) e o marrom ou preto no GND.',add:[{m:{id:'sv',x:12,w:104,name:'Servo',pins:['Sinal','5 V','GND'],c:'#1971c2'}},{w:['p:GPIO13','m:sv:0'],c:'o'},{w:['p:VIN','m:sv:1'],c:'r'},{w:['p:GND','m:sv:2'],c:'g'}]},
  {t:'Potenciômetro: uma ponta no 3V3, a outra no GND e a perna do meio no GPIO 34.',add:[{m:{id:'pt',x:128,w:104,name:'Potenciômetro',pins:['Ponta','Meio','Ponta'],c:'#7048e8'}},{w:['p:3V3','m:pt:0'],c:'r'},{w:['p:GPIO34','m:pt:1'],c:'y'},{w:['p:GND','m:pt:2'],c:'g'}]},
  {t:'Capacitor de 470 µF perto do servo: a perna longa (+) no VIN (5 V) e a perna curta (−) no GND. Ele evita que o servo derrube a placa.',add:[{m:{id:'cp',x:244,w:104,name:'Capacitor 470 µF',pins:['+ (longa)','− (curta)'],c:'#2b8a3e'}},{w:['p:VIN','m:cp:0'],c:'r'},{w:['p:GND','m:cp:1'],c:'g'}]}]};
+S[8]={pins:['GPIO5','GPIO18','GPIO21','GPIO22','GPIO25','3V3','VIN','GND'],steps:[
+ {t:'Sensor de distância HC-SR04: VCC no VIN (5 V), GND no GND, TRIG no GPIO 5. O ECHO não vai direto: ele passa por um divisor de tensão no próximo passo.',add:[{m:{id:'hc',x:6,w:150,y:150,name:'HC-SR04',pins:['VCC','TRIG','ECHO','GND'],c:'#1c7ed6'}},{w:['p:VIN','m:hc:0'],c:'r'},{w:['p:GPIO5','m:hc:1'],c:'y'},{w:['p:GND','m:hc:3'],c:'g'}]},
+ {t:'Divisor de tensão: ECHO no resistor de 1 kΩ. A outra ponta do 1 kΩ vai no GPIO 18 e também no resistor de 2 kΩ. A outra ponta do 2 kΩ vai no GND. Sem isso, o GPIO 18 recebe 5 V e pode queimar.',add:[{m:{id:'r1',x:166,w:76,y:150,h:56,name:'1 kΩ',pins:['A','B'],c:'#7a4a1d'}},{m:{id:'r2',x:252,w:76,y:150,h:56,name:'2 kΩ',pins:['A','B'],c:'#7a4a1d'}},{w:['m:hc:2','m:r1:0'],c:'b'},{w:['p:GPIO18','m:r1:1'],c:'o'},{w:['m:r1:1','m:r2:0'],c:'o'},{w:['p:GND','m:r2:1'],c:'g'}]},
+ {t:'Display OLED: GND no GND, VCC no 3V3, SCL no GPIO 22 e SDA no GPIO 21. Siga os nomes impressos no seu display.',add:[{m:{id:'ol',x:6,w:200,y:250,name:'Display OLED',pins:['GND','VCC','SCL','SDA'],c:'#212529'}},{w:['p:GND','m:ol:0'],c:'g'},{w:['p:3V3','m:ol:1'],c:'r'},{w:['p:GPIO22','m:ol:2'],c:'y'},{w:['p:GPIO21','m:ol:3'],c:'b'}]},
+ {t:'Buzzer: positivo (+) no GPIO 25 e negativo (−) no GND. Confira a polaridade.',add:[{m:{id:'bz',x:226,w:100,y:250,h:60,name:'Buzzer',pins:['+','−'],c:'#343a40'}},{w:['p:GPIO25','m:bz:0'],c:'o'},{w:['p:GND','m:bz:1'],c:'g'}]}]};
+S[11]={pins:['GPIO4','GPIO14','GPIO27','GPIO25','GPIO26','GPIO33','GND'],steps:[
+ {t:'Os três botões de toque são fios soltos (ou tiras de alumínio): um no GPIO 4, outro no GPIO 14 e outro no GPIO 27. A ponta solta é o botão. No ESP32 clássico, esses são os pinos de toque.',add:[{m:{id:'t1',x:6,w:84,y:150,h:50,name:'Toque 1',pins:['Fio'],c:'#868e96'}},{m:{id:'t2',x:96,w:84,y:150,h:50,name:'Toque 2',pins:['Fio'],c:'#868e96'}},{m:{id:'t3',x:186,w:84,y:150,h:50,name:'Toque 3',pins:['Fio'],c:'#868e96'}},{w:['p:GPIO4','m:t1:0'],c:'b'},{w:['p:GPIO14','m:t2:0'],c:'y'},{w:['p:GPIO27','m:t3:0'],c:'gr'}]},
+ {t:'Três LEDs, cada um com resistor de 330 Ω: perna comprida (+) nos GPIO 25, 26 e 33, e perna curta (−) no GND.',add:[LB('l1',6,'#c92a2a'),LB('l2',112,'#c9a200'),LB('l3',218,'#2b8a3e'),{w:['p:GPIO25','m:l1:0'],c:'r'},{w:['p:GPIO26','m:l2:0'],c:'y'},{w:['p:GPIO33','m:l3:0'],c:'gr'},{w:['p:GND','m:l1:1'],c:'g'},{w:['p:GND','m:l2:1'],c:'g'},{w:['p:GND','m:l3:1'],c:'g'}]}]};
+S[12]={pins:['GPIO33','GPIO34','GND'],steps:[
+ {t:'Botão que acorda a placa: um lado no GPIO 33 e o outro no GND.',add:[{m:{id:'bt',x:6,w:110,y:150,h:56,name:'Botão',pins:['Lado A','Lado B'],c:'#495057'}},{w:['p:GPIO33','m:bt:0'],c:'b'},{w:['p:GND','m:bt:1'],c:'g'}]},
+ {t:'Leitura da bateria: monte um divisor com dois resistores de 100 kΩ. O positivo da bateria vai no primeiro resistor. A outra ponta dele vai no GPIO 34 e no segundo resistor. A outra ponta do segundo vai no GND, junto com o negativo da bateria. Nunca ligue a bateria direto no GPIO.',add:[{m:{id:'bat',x:6,w:100,y:280,h:60,name:'Bateria',pins:['+','−'],c:'#e03131'}},{m:{id:'ra',x:130,w:90,y:280,h:60,name:'100 kΩ',pins:['A','B'],c:'#7a4a1d'}},{m:{id:'rb',x:240,w:90,y:280,h:60,name:'100 kΩ',pins:['A','B'],c:'#7a4a1d'}},{w:['m:bat:0','m:ra:0'],c:'r'},{w:['p:GPIO34','m:ra:1'],c:'o'},{w:['m:ra:1','m:rb:0'],c:'o'},{w:['p:GND','m:rb:1'],c:'g'},{w:['p:GND','m:bat:1'],c:'g'}]}]};
 window.SCHEMES={scenes:S,render:render};
 })();
