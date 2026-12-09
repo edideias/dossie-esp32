@@ -104,6 +104,7 @@ function guide(r){
     pages.push({k:'cod'});pages.push({k:'test'});pages.push({k:'fim'});
     var i=Math.min(r.i||0,pages.length-1);
     var dg='';try{dg=window.ART?window.ART.diagram(d):''}catch(e){}
+    try{if(!SC&&window.SCHEMES){var AU=SCHEMES.auto(d);if(AU)dg='<div class="autof">'+SCHEMES.render(AU,0)+'</div>'}}catch(e){}
     function draw(){
       var pg=pages[i],tot=pages.length,pc=Math.round(i/(tot-1)*100);
       var h='<div class="gdb"><i style="width:'+pc+'%"></i></div><div class="gdt"><span>'+esc(d.t)+'</span><span>'+(i+1)+' de '+tot+'</span></div><div class="gd">';

@@ -130,5 +130,43 @@ S[11]={pins:['GPIO4','GPIO14','GPIO27','GPIO25','GPIO26','GPIO33','GND'],steps:[
 S[12]={pins:['GPIO33','GPIO34','GND'],steps:[
  {t:'Botão que acorda a placa: um lado no GPIO 33 e o outro no GND.',add:[{m:{id:'bt',x:6,w:110,y:150,h:56,name:'Botão',pins:['Lado A','Lado B'],c:'#495057'}},{w:['p:GPIO33','m:bt:0'],c:'b'},{w:['p:GND','m:bt:1'],c:'g'}]},
  {t:'Leitura da bateria: monte um divisor com dois resistores de 100 kΩ. O positivo da bateria vai no primeiro resistor. A outra ponta dele vai no GPIO 34 e no segundo resistor. A outra ponta do segundo vai no GND, junto com o negativo da bateria. Nunca ligue a bateria direto no GPIO.',add:[{m:{id:'bat',x:6,w:100,y:280,h:60,name:'Bateria',pins:['+','−'],c:'#e03131'}},{m:{id:'ra',x:130,w:90,y:280,h:60,name:'100 kΩ',pins:['A','B'],c:'#7a4a1d'}},{m:{id:'rb',x:240,w:90,y:280,h:60,name:'100 kΩ',pins:['A','B'],c:'#7a4a1d'}},{w:['m:bat:0','m:ra:0'],c:'r'},{w:['p:GPIO34','m:ra:1'],c:'o'},{w:['m:ra:1','m:rb:0'],c:'o'},{w:['p:GND','m:rb:1'],c:'g'},{w:['p:GND','m:bat:1'],c:'g'}]}]};
-window.SCHEMES={scenes:S,render:render};
+
+function normPin(t,prev){t=t.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();var m;
+ if(/^gnd$/i.test(t))return 'GND';
+ if(/^3v3$|^3,3 ?v$/i.test(t))return '3V3';
+ if(/^(vin|5 ?v)$/i.test(t))return 'VIN';
+ if(m=t.match(/^gpio ?(\d{1,2})$/i))return 'GPIO'+m[1];
+ if(m=t.match(/^(\d{1,2})$/)&&prev)return 'GPIO'+m[1];
+ return null}
+function splitL(t){return t.split(/\s*(?:\/|,| e )\s*/).filter(function(x){return x.length})}
+function auto(d){
+ try{
+  var l=(d.secs||[]).filter(function(x){return x.k==='lig'})[0];if(!l||l.h.indexOf('<table')<0)return null;
+  var doc=new DOMParser().parseFromString(l.h,'text/html'),tb=doc.querySelector('table');if(!tb)return null;
+  var ths=tb.querySelectorAll('th');if(ths.length!==2)return null;
+  var name=ths[1].textContent.trim();if(/^(componente|ligação|liga em|liga)$/i.test(name))name=((d.mat&&d.mat[0]&&d.mat[0].i)&&!/esp32|cabo/i.test(d.mat[0].i))?d.mat[0].i:'Componente';
+  var wires=[];var rows=tb.querySelectorAll('tbody tr');
+  for(var r=0;r<rows.length;r++){
+   var td=rows[r].querySelectorAll('td');if(td.length!==2)return null;
+   var L=splitL(td[0].textContent.trim()),R=splitL(td[1].textContent.trim());
+   if(L.length!==R.length||!L.length)return null;
+   var prev=false;
+   for(var i=0;i<L.length;i++){var p=normPin(L[i],prev);if(!p)return null;prev=prev||/gpio/i.test(L[i]);var lab=R[i].trim();if(lab.length>16||/→|->|resistor|botão|led|fonte|bateria|\+/i.test(lab))return null;wires.push([p,lab])}
+  }
+  if(!wires.length||wires.length>12)return null;
+  if(name==='Componente'){var g3=null,ok=true;wires.forEach(function(w){var m=w[1].match(/^(.+?) (?:do|da|de) (.+)$/);if(!m){ok=false;return}if(g3===null)g3=m[2];else if(g3!==m[2])ok=false;});
+   if(!ok){var anyDe=wires.some(function(w){return /^.+? (?:do|da|de) .+$/.test(w[1])});if(anyDe)return null}
+   else{wires.forEach(function(w){w[1]=w[1].match(/^(.+?) (?:do|da|de) /)[1]});name=g3.charAt(0).toUpperCase()+g3.slice(1)}}
+  var pins=[],labs=[];wires.forEach(function(w){if(pins.indexOf(w[0])<0)pins.push(w[0]);if(labs.indexOf(w[1])<0)labs.push(w[1])});
+  if(pins.length>9||labs.length>8)return null;
+  var order={'3V3':0,'VIN':1};pins.sort(function(a,b){return (a in order?-2:a==='GND'?99:0)-(b in order?-2:b==='GND'?99:0)||(+a.replace(/\D/g,''))-(+b.replace(/\D/g,''))});
+  var w=Math.min(340,Math.max(110,labs.length*62)),x=(360-w)/2;
+  var col={'GND':'g','3V3':'r','VIN':'r'},cyc=['b','o','y','gr','p'],ci=0;
+  var mdef={m:{id:'am',x:x,w:w,name:name.slice(0,30),pins:labs,c:'#1c7ed6'}};
+  var steps=[{t:'',add:[mdef]}];
+  wires.forEach(function(wi,k){var c=col[wi[0]]||cyc[ci++%cyc.length];steps[0].add.push({w:['p:'+wi[0],'m:am:'+labs.indexOf(wi[1])],c:c})});
+  return {pins:pins,steps:steps,auto:1}
+ }catch(e){return null}
+}
+window.SCHEMES={scenes:S,render:render,auto:auto};
 })();
