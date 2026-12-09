@@ -24,6 +24,7 @@ function tile(n,big){
   var p=proj(n),c=cover(n);
   return '<button class="hmt3'+(big?' big':'')+'" data-p="'+n+'"><span class="hmxi">'+(c?'<img alt="" src="'+c+'">':'')+'</span><span class="hmxs"></span><span class="hmxt"><b>'+esc(p.t||'')+'</b><small>'+esc(p.tempo||'')+(big?' · '+esc(((A.LV&&A.LV[p.ng])||'Iniciante')):'')+'</small></span></button>';
 }
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function mix(list,max){
   var by={},ord=[];list.forEach(function(n){var w=(window.PDATA&&PDATA[n]&&PDATA[n].pw)||'x';if(!by[w]){by[w]=[];ord.push(w)}by[w].push(n)});
   var out=[],i=0;while(out.length<max){var any=false;ord.forEach(function(w){if(by[w][i]!==undefined&&out.length<max){out.push(by[w][i]);any=true}});if(!any)break;i++}
@@ -38,7 +39,7 @@ function home(){
   h+='<header class="hmt"><div class="hmb"><i>'+IC('chip',20)+'</i><span>Bancada <b>ESP32</b></span></div><div class="hmp"><b>'+done+'</b> de '+TOT+'</div></header>';
   h+='<h1 class="hmh">O que vamos montar hoje?</h1>';
   h+='<button class="hms" data-go="proj"><span>'+IC('search',20)+'</span>Buscar entre '+TOT+' projetos</button>';
-  var pool=mix(easy,18),slides=[];
+  var pool=shuffle(easy).slice(0,18),slides=[];
   for(var i=0;i<pool.length;i+=3)slides.push(pool.slice(i,i+3));
   h+='<div class="hmc" id="hmc">';
   slides.forEach(function(g){
