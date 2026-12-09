@@ -136,7 +136,7 @@ function normPin(t,prev){t=t.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();v
  if(/^3v3$|^3,3 ?v$/i.test(t))return '3V3';
  if(/^(vin|5 ?v)$/i.test(t))return 'VIN';
  if(m=t.match(/^gpio ?(\d{1,2})$/i))return 'GPIO'+m[1];
- if(m=t.match(/^(\d{1,2})$/)&&prev)return 'GPIO'+m[1];
+ if((m=t.match(/^(\d{1,2})$/))&&prev)return 'GPIO'+m[1];
  return null}
 function splitL(t){return t.split(/\s*(?:\/|,| e )\s*/).filter(function(x){return x.length})}
 function auto(d){
@@ -211,6 +211,7 @@ function extract(t){
  rest=rest.replace(re,' ');
  var simple=[[/(^|[^A-Za-z0-9])GND(?![A-Za-z0-9])/i,'GND'],[/(^|[^A-Za-z0-9])(3V3|3[,.]3 ?V)(?![A-Za-z0-9])/i,'3V3'],[/(^|[^A-Za-z0-9])(VIN|5 ?V)(?![A-Za-z0-9])/i,'VIN'],[/(^|[^A-Za-z0-9])U0R(?![A-Za-z0-9])/,'U0R'],[/(^|[^A-Za-z0-9])U0T(?![A-Za-z0-9])/,'U0T'],[/(^|[^A-Za-z0-9])IO0(?![A-Za-z0-9])/,'IO0'],[/(^|[^A-Za-z0-9])A0(?![A-Za-z0-9])/,'A0']];
  simple.forEach(function(x){if(x[0].test(rest)){pins.push(x[1])}});
+ [['U0R','GPIO3'],['U0T','GPIO1'],['IO0','GPIO0']].forEach(function(x){if(pins.indexOf(x[0])>=0&&pins.indexOf(x[1])>=0)pins.splice(pins.indexOf(x[0]),1)});
  var extra=rest.replace(/\(?\bD\d\b\)?/g,' ').replace(/GND|3V3|3[,.]3 ?V|\bVIN\b|\b5 ?V\b|U0R|U0T|IO0|\bA0\b|\(|\)|\/|,|\be\b/gi,' ').replace(/\s+/g,' ').trim();
  return {pins:pins,extra:extra,pure:extra.length===0}}
 function espSide(h1,h2){var re=/esp|placa|^ligação$/i;return /esp/i.test(h1)?0:/esp/i.test(h2)?1:-1}

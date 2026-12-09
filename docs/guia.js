@@ -75,7 +75,7 @@ function prepHtml(){
   '<ol class="gdo">'+
   '<li><b>Instale o Arduino IDE.</b> Baixe grátis em arduino.cc/en/software e instale.</li>'+
   '<li><b>Ensine o Arduino a falar com a placa.</b> Abra Arquivo, Preferências, e no campo "URLs adicionais" cole: <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>'+
-  '<li><b>Instale o pacote da placa.</b> Em Ferramentas, Placa, Gerenciador de placas, busque <code>esp32</code> e instale "esp32 by Espressif Systems".</li>'+
+  '<li><b>Instale o pacote da placa.</b> Em Ferramentas, Placa, Gerenciador de placas, busque <code>esp32</code> e instale "esp32 by Espressif Systems" na versão <b>3.0 ou mais nova</b>. Os códigos do livro usam as funções de PWM dessa versão; se já tem uma antiga, atualize.</li>'+
   '<li><b>Escolha a placa.</b> Em Ferramentas, Placa, selecione "ESP32 Dev Module".</li>'+
   '<li><b>Ligue a placa no USB</b> e escolha a porta em Ferramentas, Porta. Se a porta não aparecer, troque o cabo: alguns só carregam e não passam dados.</li></ol>';
 }
