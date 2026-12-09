@@ -105,6 +105,7 @@ function guide(r){
     var i=Math.min(r.i||0,pages.length-1);
     var dg='';try{dg=window.ART?window.ART.diagram(d):''}catch(e){}
     try{if(!SC&&window.SCHEMES){var AU=SCHEMES.auto(d);if(AU)dg='<div class="autof">'+SCHEMES.render(AU,0)+'</div>'}}catch(e){}
+    window.__au=null;if(dg.indexOf('autof')>=0){var wi=-1;steps.forEach(function(t,k){if(wi<0&&/ligue|liga|monte|encaixe|conecte|plug|sensor|módulo|placa|buzzer|fio/i.test(String(t).replace(/<[^>]+>/g,' ')))wi=k});window.__au={i:wi<0?0:wi}}
     function draw(){
       var pg=pages[i],tot=pages.length,pc=Math.round(i/(tot-1)*100);
       var h='<div class="gdb"><i style="width:'+pc+'%"></i></div><div class="gdt"><span>'+esc(d.t)+'</span><span>'+(i+1)+' de '+tot+'</span></div><div class="gd">';
@@ -119,7 +120,7 @@ function guide(r){
         h+='<div class="gds">Passo '+(pg.i+1)+' de '+steps.length+'</div><div class="gdx">'+friendly(pg.h)+'</div>';
         if(SC)h+='<figure class="fig gds2">'+SCHEMES.render(SC,pg.i)+'</figure>';
         if(used.length)h+='<div class="gdu"><small>Neste passo você usa</small><div>'+used.map(function(m){return '<span class="gdv">'+(window.PECAS?PECAS.forName(m.i,54,43):icon(m.i))+esc(m.i.replace(/\s*\(.*?\)/g,'').slice(0,28))+'</span>'}).join('')+'</div></div>';
-        if(dg&&!SC)h+='<details class="gdd"'+(/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
+        if(dg&&!SC)h+='<details class="gdd"'+((/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)||(window.__au&&pg.i===window.__au.i))?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
         h+='<label class="chk"><input type="checkbox" id="sd"'+(has(st,pg.i)?' checked':'')+'> Fiz este passo</label>';
       }
       else if(pg.k==='lig'){h+='<h2>Ligação</h2><figure class="fig">'+d.svg+'</figure>'}
