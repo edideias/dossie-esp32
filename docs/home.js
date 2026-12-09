@@ -20,17 +20,32 @@ function pick(){
   M.projects.forEach(function(p){if(p.ng===1&&!has(S.done,p.n)&&out.length<40)out.push(p.n)});
   return out;
 }
+function tile(n,big){
+  var p=proj(n),c=cover(n);
+  return '<button class="hmt3'+(big?' big':'')+'" data-p="'+n+'"><span class="hmxi">'+(c?'<img alt="" src="'+c+'">':'')+'</span><span class="hmxs"></span><span class="hmxt"><b>'+esc(p.t||'')+'</b><small>'+esc(p.tempo||'')+(big?' · '+esc(((A.LV&&A.LV[p.ng])||'Iniciante')):'')+'</small></span></button>';
+}
+function mix(list,max){
+  var by={},ord=[];list.forEach(function(n){var w=(window.PDATA&&PDATA[n]&&PDATA[n].pw)||'x';if(!by[w]){by[w]=[];ord.push(w)}by[w].push(n)});
+  var out=[],i=0;while(out.length<max){var any=false;ord.forEach(function(w){if(by[w][i]!==undefined&&out.length<max){out.push(by[w][i]);any=true}});if(!any)break;i++}
+  return out;
+}
 function home(){
   if(!V.onb)return oldHome.apply(this,arguments);
   if(window.STAGE&&STAGE.unmount)STAGE.unmount();
-  var easy=pick(),feat=easy[0]||1,list=easy.slice(1,5);
+  var easy=pick(),list=easy.slice(1,5);
   var TOT=M.projects.length,done=S.done.length;
-  var hero=proj(feat),hc=cover(feat);
   var h='<div class="hm">';
   h+='<header class="hmt"><div class="hmb"><i>'+IC('chip',20)+'</i><span>Bancada <b>ESP32</b></span></div><div class="hmp"><b>'+done+'</b> de '+TOT+'</div></header>';
   h+='<h1 class="hmh">O que vamos montar hoje?</h1>';
   h+='<button class="hms" data-go="proj"><span>'+IC('search',20)+'</span>Buscar entre '+TOT+' projetos</button>';
-  h+='<button class="hmx" data-p="'+feat+'"><span class="hmxi">'+(hc?'<img alt="" src="'+hc+'">':'')+'</span><span class="hmxs"></span><span class="hmxt"><em>Comece por aqui</em><b>'+esc(hero.t||'')+'</b><small>'+esc(hero.tempo||'')+' · Iniciante</small><u>Começar o passo a passo</u></span></button>';
+  var pool=mix(easy,18),slides=[];
+  for(var i=0;i<pool.length;i+=3)slides.push(pool.slice(i,i+3));
+  h+='<div class="hmc" id="hmc">';
+  slides.forEach(function(g){
+    h+='<div class="hms3">'+g.map(function(n,k){return tile(n,k===0)}).join('')+'</div>';
+  });
+  h+='<div class="hms3 hmall"><button data-go="proj"><b>Ver todos os '+TOT+' projetos</b><small>Busque por assunto, placa ou nível</small></button></div></div>';
+  h+='<div class="hmd" id="hmd">'+slides.concat([0]).map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div>';
   h+='<div class="hmsec"><h2>Escolha pelo que quer fazer</h2><button data-go="proj">Ver todos</button></div><div class="hmg">';
   PW.slice(0,6).forEach(function(p){var n=projectsOf(p.id).length;h+='<button class="hp" data-pw="'+p.id+'"><i>'+IC(p.ic,22)+'</i><b>'+esc(p.dk||p.n)+'</b><small>'+n+' projetos</small></button>'});
   h+='</div>';
@@ -43,6 +58,8 @@ function home(){
   [].slice.call(view.querySelectorAll('[data-p]')).forEach(function(b){b.onclick=function(){go({t:'p',n:+b.dataset.p})}});
   [].slice.call(view.querySelectorAll('[data-pw]')).forEach(function(b){b.onclick=function(){go({t:'poder',id:b.dataset.pw})}});
   [].slice.call(view.querySelectorAll('[data-go]')).forEach(function(b){b.onclick=function(){go({t:b.dataset.go})}});
+  var car=view.querySelector('#hmc'),dots=view.querySelectorAll('#hmd i');
+  if(car)car.addEventListener('scroll',function(){var i=Math.round(car.scrollLeft/(car.firstChild.offsetWidth+10));[].forEach.call(dots,function(d,k){d.className=k===i?'on':''})});
   view.scrollTop=0;
 }
 R.home=home;
