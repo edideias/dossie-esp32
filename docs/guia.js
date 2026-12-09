@@ -4,6 +4,10 @@ var A=window.APP;if(!A||!A.R)return;
 var R=A.R,view=A.view,go=A.go,esc=A.esc,S=A.S,has=A.has;
 var old=R.bench;
 var JG={
+'transistor':'Interruptor eletrônico de 3 pernas. Um sinal pequeno numa perna (base) liga e desliga uma corrente maior entre as outras duas. Parece um meio cilindro preto.',
+'relé':'Interruptor que um sinal da placa aciona sozinho. Faz um clique ao ligar e serve para comandar coisas maiores, como lâmpadas e bombas.',
+'capacitor':'Guarda um pouco de energia e segura a tensão estável. O eletrolítico tem polaridade: a faixa clara marca o negativo.',
+'diodo':'Deixa a corrente passar só num sentido. A faixa prateada marca o lado do negativo.',
 'GPIO':'Um pino da placa. É um "furinho" metálico que o programa liga e desliga. O número (25, 26…) diz qual pino usar.',
 'GND':'Terra. É o fio de volta da eletricidade, o lado negativo (−). Quase tudo precisa ser ligado nele.',
 '3V3':'Saída de 3,3 volts da placa. Alimenta sensores e telas.',
@@ -49,7 +53,7 @@ function friendly(h){
 }
 function sheet(k){
   var o=document.createElement('div');o.className='jgs';
-  o.innerHTML='<div class="jgb"><b>'+esc(k)+'</b><p>'+esc(JG[k])+'</p><button class="btn">Entendi</button></div>';
+  var pk=window.PECAS&&/resistor|led|transistor|rel[eé]|buzzer|potenci|ldr|capacitor|diodo|servo|protoboard|jumper/i.test(k)?PECAS.kind(k):'';o.innerHTML='<div class="jgb">'+(pk&&pk!=='mod'?'<div class="jgi">'+PECAS.forName(k,150,120)+'</div>':'')+'<b>'+esc(k)+'</b><p>'+esc(JG[k])+'</p><button class="btn">Entendi</button></div>';
   o.onclick=function(e){if(e.target===o||e.target.tagName==='BUTTON')o.remove()};
   document.body.appendChild(o);
 }
@@ -106,14 +110,14 @@ function guide(r){
       if(pg.k==='prep'){h+=prepHtml()+'<label class="chk"><input type="checkbox" id="pp"> Já fiz isso antes. Não mostrar de novo.</label>'}
       else if(pg.k==='mat'){
         var ms=S.mat[n]||(S.mat[n]=[]);
-        h+='<h2>Separe as peças</h2><p class="gdl">Marque as que você já tem.</p>'+d.mat.map(function(m,k){var on=has(ms,k);return '<label class="gdp'+(on?' have':'')+'"><span class="gdi">'+icon(m.i)+'</span><span><b>'+esc(m.i)+'</b>'+(m.q?'<small>Quantidade: '+esc(m.q)+'</small>':'')+'</span><input type="checkbox" data-m="'+k+'"'+(on?' checked':'')+'></label>'}).join('');
+        h+='<h2>Separe as peças</h2><p class="gdl">Marque as que você já tem.</p>'+d.mat.map(function(m,k){var on=has(ms,k);return '<label class="gdp'+(on?' have':'')+'"><span class="gdi">'+(window.PECAS?PECAS.forName(m.i,56,45):icon(m.i))+'</span><span><b>'+esc(m.i)+'</b>'+(window.PECAS&&PECAS.kind(m.i)!=='mod'?'<small class="gdt2">'+esc(PECAS.tip[PECAS.kind(m.i)]||'')+'</small>':'')+(m.q?'<small>Quantidade: '+esc(m.q)+'</small>':'')+'</span><input type="checkbox" data-m="'+k+'"'+(on?' checked':'')+'></label>'}).join('');
         h+='<details class="gdd"><summary>Para que serve cada peça</summary><p>Toque nas palavras sublinhadas dos próximos passos para ver o que cada termo significa.</p></details>';
       }
       else if(pg.k==='st'){
         var st=S.step[n]||(S.step[n]=[]),used=usedParts(pg.h,d.mat);
         h+='<div class="gds">Passo '+(pg.i+1)+' de '+steps.length+'</div><div class="gdx">'+friendly(pg.h)+'</div>';
         if(SC)h+='<figure class="fig gds2">'+SCHEMES.render(SC,pg.i)+'</figure>';
-        if(used.length&&!SC)h+='<div class="gdu"><small>Neste passo você usa</small><div>'+used.map(function(m){return '<span>'+icon(m.i)+esc(m.i.replace(/\s*\(.*?\)/g,'').slice(0,28))+'</span>'}).join('')+'</div></div>';
+        if(used.length)h+='<div class="gdu"><small>Neste passo você usa</small><div>'+used.map(function(m){return '<span class="gdv">'+(window.PECAS?PECAS.forName(m.i,54,43):icon(m.i))+esc(m.i.replace(/\s*\(.*?\)/g,'').slice(0,28))+'</span>'}).join('')+'</div></div>';
         if(dg&&!SC)h+='<details class="gdd"'+(/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
         h+='<label class="chk"><input type="checkbox" id="sd"'+(has(st,pg.i)?' checked':'')+'> Fiz este passo</label>';
       }

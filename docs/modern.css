@@ -192,3 +192,7 @@ body .lch button.on{border-color:var(--ac) !important;outline:0}
 .gdy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.gdy .btn{justify-content:center}
 .gdf{padding:40px 10px}
 [hidden]{display:none!important}.gdc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}.gdc b{font-size:17px}.gdc p{margin:8px 0 0;font-size:16px;line-height:1.45}.gdc small{display:block;color:var(--mut);font-size:12.5px}
+.gdi{width:60px;height:50px;background:#fff;border:1px solid var(--line)}.gdi svg{display:block}.gdt2{font-size:12px;line-height:1.35;margin-top:2px}
+.gdv{display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;text-align:center;max-width:86px}.gdv svg{display:block}
+.jgi{display:grid;place-items:center;margin:-4px 0 6px}
+.gdu span.gdv svg{width:58px;height:46px}.gdu span.gdv{padding:6px 8px;gap:2px;line-height:1.2}

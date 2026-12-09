@@ -52,14 +52,18 @@ function bbDraw(sc){
   }
   return s;
 }
+function partOf(m){var n=m.name||'';if(!window.PECAS)return '';var k=/toque/i.test(n)?'cab':/^\s*[\d,]+ ?kΩ/i.test(n)?'res':PECAS.kind(n);var o;if(k==='led')o=(m.c==='#c9a200'?'yellow':m.c==='#2b8a3e'?'green':'red');if(k==='res')o=/100 ?k/i.test(n)?'100k':/10 ?k/i.test(n)?'10k':/\b2 ?k/i.test(n)?'2k':/\b1 ?k/i.test(n)?'1k':'330';return PECAS.inner(k,o)}
 function modDraw(m,nw){
-  var Y=m.y||150,s='<g class="'+(nw?'nw':'')+'"><rect x="'+m.x+'" y="'+Y+'" width="'+m.w+'" height="'+(m.h||70)+'" rx="8" fill="'+(m.c||'#1f3b73')+'"/><text x="'+(m.x+m.w/2)+'" y="'+(Y+(m.h||70)-8)+'" font-size="9.5" font-weight="800" fill="#fff" text-anchor="middle">'+m.name+'</text>';
-  m.pins.forEach(function(p,i){var x=m.x+(i+.5)*m.w/m.pins.length;s+='<rect x="'+(x-5)+'" y="'+(Y-4)+'" width="10" height="12" rx="2" fill="#ffc53d"/><text x="'+x+'" y="'+(Y+22)+'" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">'+p+'</text>'});
+  var Y=m.y||150,H=Math.max(m.h||0,84),cx=m.x+m.w/2,sc=Math.min(.55,(m.w-8)/100),pw=100*sc;
+  var s='<g class="'+(nw?'nw':'')+'"><rect x="'+m.x+'" y="'+Y+'" width="'+m.w+'" height="'+H+'" rx="9" fill="#fff" stroke="'+(m.c||'#1f3b73')+'" stroke-width="2"/>';
+  s+='<g transform="translate('+(cx-pw/2)+' '+(Y+22)+') scale('+sc+')">'+partOf(m)+'</g>';
+  s+='<text x="'+cx+'" y="'+(Y+H-6)+'" font-size="9" font-weight="800" fill="#343a40" text-anchor="middle">'+m.name+'</text>';
+  m.pins.forEach(function(p,i){var x=m.x+(i+.5)*m.w/m.pins.length;s+='<rect x="'+(x-5)+'" y="'+(Y-4)+'" width="10" height="12" rx="2" fill="#ffc53d"/><text x="'+x+'" y="'+(Y+18)+'" font-size="7.5" font-weight="800" fill="#495057" text-anchor="middle">'+p+'</text>'});
   return s+'</g>';
 }
 function render(sc,upTo){
-  var g=G(sc.bb),h=sc.bb?316:250;sc.steps.forEach(function(st){(st.add||[]).forEach(function(e){if(e.m&&!sc.bb)h=Math.max(h,(e.m.y||150)+(e.m.h||70)+14)})});
-  var s='<svg viewBox="0 0 360 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de ligação"><style>.nw{filter:drop-shadow(0 0 3px #ff7a00)}.nw>*{stroke-opacity:1}</style>'+board(sc);
+  var g=G(sc.bb),h=sc.bb?316:250;sc.steps.forEach(function(st){(st.add||[]).forEach(function(e){if(e.m&&!sc.bb)h=Math.max(h,(e.m.y||150)+Math.max(e.m.h||0,84)+14)})});
+  var s='<svg viewBox="0 0 360 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de ligação">'+(window.PECAS?PECAS.defs:'')+'<style>.nw{filter:drop-shadow(0 0 3px #ff7a00)}.nw>*{stroke-opacity:1}</style>'+board(sc);
   if(sc.bb)s+=bbDraw(sc);
   sc.steps.forEach(function(st,i){
     if(i>upTo)return;var nw=i===upTo;
