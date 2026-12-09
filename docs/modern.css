@@ -198,3 +198,5 @@ body .lch button.on{border-color:var(--ac) !important;outline:0}
 .gdu span.gdv svg{width:58px;height:46px}.gdu span.gdv{padding:6px 8px;gap:2px;line-height:1.2}
 .autoc{font-size:12px;color:var(--mut);margin:6px 4px 0}.nowire{text-align:center;padding:8px}.nwi{display:flex;justify-content:center;gap:8px}.nowire p{margin:4px 0 0}
 .card.hl.fim{background:linear-gradient(135deg,#2F5BFF,#5B7CFF)!important;color:#fff!important;border:0!important;margin:12px 0;padding:16px 18px;box-shadow:0 8px 22px rgba(47,91,255,.28)}.card.hl.fim b{color:#fff!important;display:block;font-size:13px;letter-spacing:.2px;opacity:.9;margin-bottom:4px}.card.hl.fim p{color:#fff!important;font-size:17px;line-height:1.4;margin:0;font-weight:600}
+
+.card.why{border:1.5px solid #FFD48A!important;background:#FFF8EA!important;margin:12px 0;padding:14px 18px}.card.why b{display:block;margin-bottom:4px}.card.why p{margin:0;color:#3a3226!important}.card.why .wu{margin-top:8px;font-size:.92em}.card.why .wu span{font-weight:800;color:#B25E00}

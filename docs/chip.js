@@ -311,6 +311,7 @@ function plain(h){var t=document.createElement('div');t.innerHTML=h;return (t.te
 function firstSent(t,max){var m=t.match(/^(.+?[.!?])(\s|$)/),s=m?m[1]:t;if(s.length<70){var m2=t.match(/^(.+?[.!?])\s(.+?[.!?])(\s|$)/);if(m2)s=m2[1]+' '+m2[2]}return s.length>max?s.slice(0,max-1)+'…':s}
 function copyBtns(root){$$('pre',root).forEach(function(pre,i){if(pre.dataset.cb)return;pre.dataset.cb=1;var id='cp'+Date.now()+i;pre.id=id;var b=document.createElement('button');b.className='copy';b.dataset.copy=id;b.innerHTML=IC('copy',16)+' Copiar código';pre.parentNode.insertBefore(b,pre.nextSibling)});bindCopy()}
 function sec(by,k){return (by[k]||[]).map(function(s){return s.h}).join('')}
+(function(){if(!window.WHY){var w=document.createElement('script');w.src='why.js';document.head.appendChild(w)}})();
 R.p=function(r){
   var n=r.n,p=P[n];S.last=n;A.save();
   view.innerHTML='<div class="empty">Carregando…</div>';
@@ -320,6 +321,7 @@ R.p=function(r){
     var intro=plain((d.intro||'')+sec(by,'intro'));
     var h=(window.ART?'<figure class="cvf">'+(function(){try{return window.ART.cover(d,n)}catch(e){return ''}})()+'</figure>':'')+'<div class="ph2" style="--c:'+pw.c+'"><span class="pn">Projeto '+n+'</span><h1>'+esc(d.t)+'</h1><div class="pm"><span>'+esc(A.LV[d.ng]||'')+'</span><span>'+esc(d.tempo)+'</span><span>'+pw.n+'</span></div><button class="star2" id="fv" aria-label="Favorito">'+(has(S.fav,n)?'★':'☆')+'</button></div>';
     h+='<div class="card hl fim"><b>O que você terá no final</b><p>'+esc(firstSent(intro,260))+'</p></div>';
+    try{var wy=window.WHY&&window.WHY[n];if(wy)h+='<div class="card why"><b>Por que é interessante</b><p>'+esc(wy[0])+'</p><p class="wu"><span>Você usa em</span> '+esc(wy[1])+'</p></div>'}catch(e){}
     h+=(window.ART?(function(){try{return window.ART.strip(d,S.mat[n]||[])}catch(e){return ''}})():'');
     h+='<button class="btn" id="bn">'+(isd?'Refazer o passo a passo':'Começar o passo a passo')+'</button>';
     if(d.ensina)h+='<div class="card"><b>Você vai aprender</b><p>'+esc(d.ensina)+'</p></div>';
