@@ -1,0 +1,123 @@
+(function(){
+'use strict';
+var W={g:'#2b2f36',r:'#e03131',o:'#f08c00',y:'#f2c200',gr:'#2f9e44',b:'#1c7ed6',p:'#9c36b5',w:'#868e96'};
+var LC={red:['#ff8787','#e03131'],yellow:['#ffe066','#f2c200'],green:['#8ce99a','#2f9e44']};
+function G(bb){return {bx:(bb&&bb.x)||36,n:(bb&&bb.n)||14}}
+function hole(g,c,h,r){var x=g.bx+(c-1)*22,y=h==='T'?184+11*r:252+11*r;return [x,y]}
+function rail(g,s,c){return [g.bx+(c-1)*22,s==='+'?146:158]}
+function pinPos(sc,name){var i=sc.pins.indexOf(name),k=sc.pins.length;return [k===1?180:40+i*(280/(k-1)),68]}
+function mod(sc,id){var r;sc.steps.forEach(function(st){(st.add||[]).forEach(function(e){if(e.m&&e.m.id===id)r=e.m})});return r}
+function ptOf(sc,g,s){
+  var a=s.split(':');
+  if(a[0]==='p')return pinPos(sc,a[1]);
+  if(a[0]==='h'){var q=a[1].split(',');return hole(g,+q[0],q[1],+q[2])}
+  if(a[0]==='r'){return rail(g,a[1],+a[2])}
+  if(a[0]==='m'){var m=mod(sc,a[1]),i=+a[2];return [m.x+(i+.5)*m.w/m.pins.length,150]}
+}
+function wire(p,q,c,nw){
+  var d=(q[1]-p[1]);
+  return '<g class="'+(nw?'nw':'')+'"><path d="M'+p[0]+' '+p[1]+'C'+p[0]+' '+(p[1]+d*.55)+' '+q[0]+' '+(q[1]-d*.45)+' '+q[0]+' '+q[1]+'" fill="none" stroke="'+c+'" stroke-width="3.2" stroke-linecap="round"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.6" fill="'+c+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="'+c+'"/></g>';
+}
+function res(a,b,band,nw){
+  var y=a[1],x1=Math.min(a[0],b[0]),x2=Math.max(a[0],b[0]),m=(x1+x2)/2,bd={330:['#f08c00','#f08c00','#7a4a1d'],'10k':['#7a4a1d','#222','#f08c00'],100:['#7a4a1d','#222','#7a4a1d']}[band]||['#f08c00','#f08c00','#7a4a1d'];
+  var s='<g class="'+(nw?'nw':'')+'"><path d="M'+x1+' '+y+'H'+x2+'" stroke="#9aa0a6" stroke-width="2"/><rect x="'+(m-16)+'" y="'+(y-5.5)+'" width="32" height="11" rx="5" fill="#e8d3a8" stroke="#a88c5a" stroke-width=".8"/>';
+  [-8,-2,4].forEach(function(o,i){s+='<rect x="'+(m+o)+'" y="'+(y-5.5)+'" width="3" height="11" fill="'+bd[i]+'"/>'});
+  return s+'<circle cx="'+x1+'" cy="'+y+'" r="2.6" fill="#555"/><circle cx="'+x2+'" cy="'+y+'" r="2.6" fill="#555"/></g>';
+}
+function led(a,k,col,nw){
+  var c=LC[col]||LC.red,cx=(a[0]+k[0])/2,by=a[1]-5;
+  return '<g class="'+(nw?'nw':'')+'"><path d="M'+a[0]+' '+a[1]+'V'+(by-2)+'M'+k[0]+' '+k[1]+'V'+(by+2)+'" stroke="#9aa0a6" stroke-width="2.2"/><path d="M'+(cx-9.5)+' '+by+'V'+(by-8)+'a9.5 9.5 0 0 1 19 0V'+by+'Z" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.6"/><text x="'+(a[0])+'" y="'+(by+13)+'" font-size="10" font-weight="700" fill="#c92a2a" text-anchor="middle">+</text><text x="'+k[0]+'" y="'+(by+13)+'" font-size="11" font-weight="700" fill="#1c7ed6" text-anchor="middle">−</text></g>';
+}
+function ldr(a,b,nw){
+  var cx=(a[0]+b[0])/2,cy=a[1]-13;
+  return '<g class="'+(nw?'nw':'')+'"><path d="M'+a[0]+' '+a[1]+'V'+(cy+4)+'M'+b[0]+' '+b[1]+'V'+(cy+4)+'" stroke="#9aa0a6" stroke-width="2.2"/><circle cx="'+cx+'" cy="'+cy+'" r="9.5" fill="#e8c78a" stroke="#a07a35" stroke-width="1.4"/><path d="M'+(cx-6)+' '+(cy-2.5)+'q3-4 6 0t6 0M'+(cx-6)+' '+(cy+2.5)+'q3-4 6 0t6 0" fill="none" stroke="#7a5a1d" stroke-width="1.3"/></g>';
+}
+function btn(g,c,nw){
+  var a=hole(g,c,'T',4),b=hole(g,c+2,'B',0);
+  return '<g class="'+(nw?'nw':'')+'"><rect x="'+(a[0]-8)+'" y="'+(a[1]-6)+'" width="'+(b[0]-a[0]+16)+'" height="'+(b[1]-a[1]+12)+'" rx="5" fill="#495057"/><circle cx="'+((a[0]+b[0])/2)+'" cy="'+((a[1]+b[1])/2)+'" r="7.5" fill="#e03131" stroke="#a61e1e"/></g>';
+}
+function board(sc){
+  var s='<rect x="10" y="6" width="340" height="46" rx="8" fill="#0e4a57"/><rect x="10" y="20" width="9" height="18" rx="2" fill="#b7bdc5"/><rect x="30" y="14" width="52" height="30" rx="4" fill="#111827"/><text x="56" y="33" font-size="9" fill="#9fd" text-anchor="middle" font-weight="700">ESP32</text><text x="14" y="49" font-size="7" fill="#9bd">USB</text>';
+  sc.pins.forEach(function(n){var p=pinPos(sc,n);s+='<rect x="'+(p[0]-24)+'" y="52" width="48" height="16" rx="8" fill="#ffc53d" stroke="#b8860b"/><text x="'+p[0]+'" y="63.2" font-size="8.5" font-weight="800" fill="#4a3300" text-anchor="middle">'+n.replace('GPIO','GPIO ')+'</text>'});
+  return s;
+}
+function bbDraw(sc){
+  var g=G(sc.bb),w=g.n*22+16,s='<rect x="'+(g.bx-14)+'" y="136" width="'+w+'" height="172" rx="8" fill="#f1f3f5" stroke="#ced4da"/>';
+  s+='<path d="M'+(g.bx-8)+' 146H'+(g.bx+(g.n-1)*22+8)+'" stroke="#fa5252" stroke-width="1.6"/><path d="M'+(g.bx-8)+' 158H'+(g.bx+(g.n-1)*22+8)+'" stroke="#339af0" stroke-width="1.6"/>';
+  s+='<text x="'+(g.bx-10)+'" y="153" font-size="9" font-weight="800" fill="#e03131">+</text><text x="'+(g.bx-10)+'" y="165" font-size="10" font-weight="800" fill="#1c7ed6">−</text>';
+  for(var c=1;c<=g.n;c++){
+    [146,158].forEach(function(y){s+='<circle cx="'+(g.bx+(c-1)*22)+'" cy="'+(y+0)+'" r="0"/>'});
+    for(var r=0;r<5;r++){var a=hole(g,c,'T',r),b=hole(g,c,'B',r);s+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="2.3" fill="#adb5bd"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="2.3" fill="#adb5bd"/>'}
+    s+='<text x="'+(g.bx+(c-1)*22)+'" y="243" font-size="8" fill="#868e96" text-anchor="middle">'+c+'</text>';
+  }
+  return s;
+}
+function modDraw(m,nw){
+  var s='<g class="'+(nw?'nw':'')+'"><rect x="'+m.x+'" y="150" width="'+m.w+'" height="'+(m.h||70)+'" rx="8" fill="'+(m.c||'#1f3b73')+'"/><text x="'+(m.x+m.w/2)+'" y="'+(150+(m.h||70)-8)+'" font-size="9.5" font-weight="800" fill="#fff" text-anchor="middle">'+m.name+'</text>';
+  m.pins.forEach(function(p,i){var x=m.x+(i+.5)*m.w/m.pins.length;s+='<rect x="'+(x-5)+'" y="146" width="10" height="12" rx="2" fill="#ffc53d"/><text x="'+x+'" y="'+(172)+'" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">'+p+'</text>'});
+  return s+'</g>';
+}
+function render(sc,upTo){
+  var g=G(sc.bb),h=sc.bb&&!sc.bb.small?316:(sc.bb?316:250);
+  var s='<svg viewBox="0 0 360 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de ligação"><style>.nw{filter:drop-shadow(0 0 3px #ff7a00)}.nw>*{stroke-opacity:1}</style>'+board(sc);
+  if(sc.bb)s+=bbDraw(sc);
+  sc.steps.forEach(function(st,i){
+    if(i>upTo)return;var nw=i===upTo;
+    (st.add||[]).forEach(function(e){
+      if(e.m)s+=modDraw(e.m,nw);
+    });
+  });
+  sc.steps.forEach(function(st,i){
+    if(i>upTo)return;var nw=i===upTo;
+    (st.add||[]).forEach(function(e){
+      if(e.res)s+=res(ptOf(sc,g,'h:'+e.res[0]),ptOf(sc,g,'h:'+e.res[1]),e.band,nw);
+      if(e.led)s+=led(ptOf(sc,g,'h:'+e.led[0]),ptOf(sc,g,'h:'+e.led[1]),e.col,nw);
+      if(e.ldr)s+=ldr(ptOf(sc,g,'h:'+e.ldr[0]),ptOf(sc,g,'h:'+e.ldr[1]),nw);
+      if(e.btn)s+=btn(g,e.btn,nw);
+    });
+  });
+  sc.steps.forEach(function(st,i){
+    if(i>upTo)return;var nw=i===upTo;
+    (st.add||[]).forEach(function(e){if(e.w)s+=wire(ptOf(sc,g,e.w[0]),ptOf(sc,g,e.w[1]),W[e.c]||e.c,nw)});
+  });
+  return s+'</svg>';
+}
+function ledGroup(wc,a,k,pin,col){return [{res:[wc+',T,4',a+',T,4'],band:330},{led:[a+',T,2',k+',T,2'],col:col},{w:['p:'+pin,'h:'+wc+',T,0'],c:col==='red'?'r':col==='yellow'?'y':'gr'},{w:['h:'+k+',T,0','r:-:'+k],c:'g'}]}
+var L='Monte o LED ';
+var S={};
+S[1]={pins:['GPIO25','GPIO26','GPIO27','GND'],bb:{},steps:[
+ {t:'Ligue o pino GND da placa ao trilho azul (−) da protoboard com um fio preto. Esse trilho vai ser o GND de todo o circuito.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
+ {t:'LED vermelho: perna <strong>comprida (+)</strong> na coluna 2 e perna <strong>curta (−)</strong> na coluna 3. Resistor de 330 Ω entre as colunas 1 e 2. Fio do GPIO 25 na coluna 1 e fio da coluna 3 ao trilho azul.',add:ledGroup(1,2,3,'GPIO25','red')},
+ {t:'LED amarelo, do mesmo jeito: resistor entre as colunas 5 e 6, LED nas colunas 6 (+) e 7 (−), fio do GPIO 26 na coluna 5 e fio da coluna 7 ao trilho azul.',add:ledGroup(5,6,7,'GPIO26','yellow')},
+ {t:'LED verde: resistor entre as colunas 9 e 10, LED nas colunas 10 (+) e 11 (−), fio do GPIO 27 na coluna 9 e fio da coluna 11 ao trilho azul.',add:ledGroup(9,10,11,'GPIO27','green')},
+ {t:'Confira: em cada LED, a perna comprida fica do lado do resistor, e a perna curta do lado do fio que vai ao trilho azul. Se algum estiver ao contrário, tire e vire o LED.',add:[]}]};
+S[2]={pins:['GND','GPIO27','GPIO26'],bb:{},steps:[
+ {t:'Ligue o pino GND ao trilho azul (−) com um fio preto.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
+ {t:'Espete o botão atravessando o vão do meio da protoboard, nas colunas 3 e 5. Se ele parecer sempre apertado quando estiver pronto, gire o botão um quarto de volta.',add:[{btn:3}]},
+ {t:'Ligue o GND ao lado de baixo do botão (coluna 3) e o GPIO 27 ao lado de cima (coluna 5).',add:[{w:['p:GND','h:3,B,3'],c:'g'},{w:['p:GPIO27','h:5,T,0'],c:'b'}]},
+ {t:'LED: perna comprida (+) na coluna 10 e curta (−) na coluna 11. Resistor de 330 Ω entre as colunas 9 e 10. Fio do GPIO 26 na coluna 9 e fio da coluna 11 ao trilho azul.',add:ledGroup(9,10,11,'GPIO26','red')}]};
+S[7]={pins:['3V3','GND','GPIO35','GPIO18'],bb:{},steps:[
+ {t:'Ligue o 3V3 ao trilho vermelho (+) e o GND ao trilho azul (−).',add:[{w:['p:3V3','r:+:1'],c:'r'},{w:['p:GND','r:-:2'],c:'g'}]},
+ {t:'Sensor de luz (LDR): uma perna na coluna 4 e outra na coluna 5. Ele não tem lado certo. Ligue a coluna 4 ao trilho vermelho (+).',add:[{ldr:['4,T,2','5,T,2']},{w:['h:4,T,0','r:+:4'],c:'r'}]},
+ {t:'Resistor de 10 kΩ entre as colunas 5 e 6, e a coluna 6 ao trilho azul (−). Depois ligue o GPIO 35 à coluna 5, onde o LDR e o resistor se encontram.',add:[{res:['5,T,4','6,T,4'],band:'10k'},{w:['h:6,T,0','r:-:6'],c:'g'},{w:['p:GPIO35','h:5,T,0'],c:'o'}]},
+ {t:'LED da luz noturna: resistor de 330 Ω entre as colunas 9 e 10, LED nas colunas 10 (+) e 11 (−), fio do GPIO 18 na coluna 9 e fio da coluna 11 ao trilho azul.',add:ledGroup(9,10,11,'GPIO18','yellow')}]};
+S[10]={pins:['GPIO26','GND'],bb:{},steps:[
+ {t:'Ligue o GND ao trilho azul (−). Se preferir, use só o LED que já vem na placa (GPIO 2) e pule a montagem.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
+ {t:'LED: perna comprida (+) na coluna 6 e curta (−) na coluna 7. Resistor de 330 Ω entre as colunas 5 e 6. Fio do GPIO 26 na coluna 5 e fio da coluna 7 ao trilho azul.',add:ledGroup(5,6,7,'GPIO26','red')}]};
+S[3]={pins:['GPIO18','GND','3V3','GPIO34'],bb:{n:5,x:34},steps:[
+ {t:'Ligue o GND ao trilho azul (−) da pequena protoboard.',add:[{w:['p:GND','r:-:1'],c:'g'}]},
+ {t:'LED: resistor de 330 Ω entre as colunas 1 e 2, LED nas colunas 2 (+) e 3 (−). Fio do GPIO 18 na coluna 1 e fio da coluna 3 ao trilho azul.',add:ledGroup(1,2,3,'GPIO18','red')},
+ {t:'Potenciômetro: as pernas das pontas vão no 3V3 e no GND (a ordem só inverte o sentido do giro). A perna do meio vai no GPIO 34.',add:[{m:{id:'pot',x:190,w:150,name:'Potenciômetro',pins:['Ponta','Meio','Ponta'],c:'#7048e8'}},{w:['p:3V3','m:pot:0'],c:'r'},{w:['p:GPIO34','m:pot:1'],c:'o'},{w:['p:GND','m:pot:2'],c:'g'}]}]};
+S[4]={pins:['3V3','GPIO4','GND'],mods:[{id:'dht',x:110,w:140}],steps:[
+ {t:'Sensor DHT22: ligue o 3V3 em VCC (+), o GPIO 4 em DATA (OUT) e o GND em GND (−). Leia os nomes impressos no seu sensor. Se ele tiver 4 pernas, a terceira não é usada; sem placa, ligue um resistor de 10 kΩ entre VCC e DATA.',add:[{m:{id:'dht',x:110,w:140,name:'Sensor DHT22',pins:['VCC (+)','DATA','GND (−)'],c:'#1c7ed6'}},{w:['p:3V3','m:dht:0'],c:'r'},{w:['p:GPIO4','m:dht:1'],c:'o'},{w:['p:GND','m:dht:2'],c:'g'}]}]};
+S[5]={pins:['GND','3V3','GPIO22','GPIO21'],mods:[{id:'oled',x:90,w:180}],steps:[
+ {t:'Display OLED: ligue GND em GND, 3V3 em VCC, GPIO 22 em SCL e GPIO 21 em SDA. A ordem dos pinos muda de um display para outro, então siga sempre os nomes impressos.',add:[{m:{id:'oled',x:90,w:180,name:'Display OLED',pins:['GND','VCC','SCL','SDA'],c:'#212529'}},{w:['p:GND','m:oled:0'],c:'g'},{w:['p:3V3','m:oled:1'],c:'r'},{w:['p:GPIO22','m:oled:2'],c:'y'},{w:['p:GPIO21','m:oled:3'],c:'b'}]}]};
+S[13]=JSON.parse(JSON.stringify(S[5]));
+S[6]={pins:['GPIO25','GND'],mods:[{id:'bz',x:140,w:80}],steps:[
+ {t:'Buzzer: ligue o GPIO 25 ao positivo (+), que costuma ter um sinal de + ou a perna mais comprida, e o GND ao negativo (−). Para volume menor, ponha um resistor de 100 Ω em série.',add:[{m:{id:'bz',x:140,w:80,name:'Buzzer',pins:['+','−'],c:'#343a40'}},{w:['p:GPIO25','m:bz:0'],c:'o'},{w:['p:GND','m:bz:1'],c:'g'}]}]};
+S[9]={pins:['GPIO13','VIN','GND','3V3','GPIO34'],mods:[],steps:[
+ {t:'Servo: o fio laranja ou amarelo (sinal) vai no GPIO 13, o vermelho no VIN (5 V) e o marrom ou preto no GND.',add:[{m:{id:'sv',x:12,w:104,name:'Servo',pins:['Sinal','5 V','GND'],c:'#1971c2'}},{w:['p:GPIO13','m:sv:0'],c:'o'},{w:['p:VIN','m:sv:1'],c:'r'},{w:['p:GND','m:sv:2'],c:'g'}]},
+ {t:'Potenciômetro: uma ponta no 3V3, a outra no GND e a perna do meio no GPIO 34.',add:[{m:{id:'pt',x:128,w:104,name:'Potenciômetro',pins:['Ponta','Meio','Ponta'],c:'#7048e8'}},{w:['p:3V3','m:pt:0'],c:'r'},{w:['p:GPIO34','m:pt:1'],c:'y'},{w:['p:GND','m:pt:2'],c:'g'}]},
+ {t:'Capacitor de 470 µF perto do servo: a perna longa (+) no VIN (5 V) e a perna curta (−) no GND. Ele evita que o servo derrube a placa.',add:[{m:{id:'cp',x:244,w:104,name:'Capacitor 470 µF',pins:['+ (longa)','− (curta)'],c:'#2b8a3e'}},{w:['p:VIN','m:cp:0'],c:'r'},{w:['p:GND','m:cp:1'],c:'g'}]}]};
+window.SCHEMES={scenes:S,render:render};
+})();

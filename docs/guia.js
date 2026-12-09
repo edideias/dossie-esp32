@@ -90,6 +90,7 @@ function guide(r){
     var tmp=document.createElement('div');tmp.innerHTML=sec('mont');
     var steps=[].map.call(tmp.querySelectorAll('ol>li'),function(li){return li.innerHTML});
     if(!steps.length)steps=[].map.call(tmp.querySelectorAll('p,li'),function(e){return e.innerHTML});
+    var SC=window.SCHEMES&&SCHEMES.scenes[n];if(SC)steps=SC.steps.map(function(x){return x.t});
     var prepDone=false;try{prepDone=localStorage.getItem('bancada.prep')==='1'}catch(e){}
     var pages=[];
     if(!prepDone)pages.push({k:'prep'});
@@ -111,8 +112,9 @@ function guide(r){
       else if(pg.k==='st'){
         var st=S.step[n]||(S.step[n]=[]),used=usedParts(pg.h,d.mat);
         h+='<div class="gds">Passo '+(pg.i+1)+' de '+steps.length+'</div><div class="gdx">'+friendly(pg.h)+'</div>';
-        if(used.length)h+='<div class="gdu"><small>Neste passo você usa</small><div>'+used.map(function(m){return '<span>'+icon(m.i)+esc(m.i.replace(/\s*\(.*?\)/g,'').slice(0,28))+'</span>'}).join('')+'</div></div>';
-        if(dg)h+='<details class="gdd"'+(/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
+        if(SC)h+='<figure class="fig gds2">'+SCHEMES.render(SC,pg.i)+'</figure>';
+        if(used.length&&!SC)h+='<div class="gdu"><small>Neste passo você usa</small><div>'+used.map(function(m){return '<span>'+icon(m.i)+esc(m.i.replace(/\s*\(.*?\)/g,'').slice(0,28))+'</span>'}).join('')+'</div></div>';
+        if(dg&&!SC)h+='<details class="gdd"'+(/lig|conect|resistor|GPIO|GND|fio|jumper|perna|espete|coloque/i.test(pg.h)?' open':'')+'><summary>Mapa da ligação: o que vai em cada pino</summary><figure class="fig dgf">'+dg+'</figure></details>';
         h+='<label class="chk"><input type="checkbox" id="sd"'+(has(st,pg.i)?' checked':'')+'> Fiz este passo</label>';
       }
       else if(pg.k==='lig'){h+='<h2>Ligação</h2><figure class="fig">'+d.svg+'</figure>'}
