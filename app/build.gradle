@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'br.com.edeletronica.dossie'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.com.edideias.dossieesp32'
+        minSdk 26
+        targetSdk 34
+        versionCode 200 + (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName '2.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    signingConfigs {
+        main {
+            storeFile file('../triciclos.keystore')
+            storePassword System.getenv('KS_PASS')
+            keyAlias 'triciclos'
+            keyPassword System.getenv('KS_PASS')
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.main
+            minifyEnabled false
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
