@@ -330,7 +330,7 @@ R.p=function(r){
     var intro=plain((d.intro||'')+sec(by,'intro'));
     var h=(window.ART?'<figure class="cvf">'+(function(){try{return window.ART.cover(d,n)}catch(e){return ''}})()+'</figure>':'')+'<div class="ph2" style="--c:'+pw.c+'"><span class="pn">Projeto '+n+'</span><h1>'+esc(d.t)+'</h1><div class="pm"><span>'+esc(A.LV[d.ng]||'')+'</span><span>'+esc(d.tempo)+'</span><span>'+pw.n+'</span></div><button class="star2" id="fv" aria-label="Favorito">'+(has(S.fav,n)?'★':'☆')+'</button></div>';
     h+='<div class="card hl fim"><b>O que você terá no final</b><p>'+esc(firstSent(intro,260))+'</p></div>';
-    try{var wy=window.WHY&&window.WHY[n];if(wy)h+='<div class="card why"><b>Por que é interessante</b><p>'+esc(wy[0])+'</p><p class="wu"><span>Você usa em</span> '+esc(wy[1])+'</p></div>'}catch(e){}
+    try{var wy=window.WHY&&window.WHY[n];if(wy&&p&&p.tier==='P')h+='<div class="card why"><b>Por que é interessante</b><p>'+esc(wy[0])+'</p><p class="wu"><span>Você usa em</span> '+esc(wy[1])+'</p></div>'}catch(e){}
     h+=(window.ART?(function(){try{return window.ART.strip(d,S.mat[n]||[])}catch(e){return ''}})():'');
     h+='<button class="btn" id="bn">'+(isd?'Refazer o passo a passo':'Começar o passo a passo')+'</button>';
     if(d.ensina)h+='<div class="card"><b>Você vai aprender</b><p>'+esc(d.ensina)+'</p></div>';
@@ -345,12 +345,19 @@ R.p=function(r){
     if(sec(by,'test'))h+='<div class="sh"><h3>Como saber se deu certo</h3></div><div class="card ok"><div class="rich">'+sec(by,'test')+'</div></div>';
     if(sec(by,'prob'))h+='<details class="acc3"><summary>Não deu certo? Veja o que fazer</summary><div class="rich">'+sec(by,'prob')+'</div></details>';
     if(sec(by,'evo'))h+='<details class="acc3"><summary>Quer ir além? Ideias para evoluir</summary><div class="rich">'+sec(by,'evo')+'</div></details>';
+    try{
+      var vs=Object.keys(P).map(function(k){return P[k]}).filter(function(x){return x.base===n&&(x.tier==='V'||x.tier==='M')});
+      if(vs.length){var v8=vs.filter(function(x){return x.tier==='M'}),vv=vs.filter(function(x){return x.tier==='V'});
+        h+='<div class="sh"><h3>Variações deste projeto</h3></div><p class="hint">Mesma ideia, com outro sensor ou outra placa.</p><div class="vars">'+vs.map(function(x){return '<button class="btn ghost vrb" data-vn="'+x.n+'" style="margin:4px 0;text-align:left;width:100%"><b>'+x.n+'.</b> '+esc(x.t)+(x.tier==='M'?' <small>(outra placa)</small>':'')+'</button>'}).join('')+'</div>'}
+      if(p&&p.base&&(p.tier==='V'||p.tier==='M')){var bp=P[p.base];if(bp)h=h.replace('<div class="card hl fim">','<button class="btn ghost" data-vn="'+p.base+'" style="width:100%;margin:6px 0;text-align:left">Variação do projeto '+p.base+': '+esc(bp.t)+'. Toque para ver o projeto principal.</button><div class="card hl fim">')}
+    }catch(e){}
     h+='<button class="btn ghost" id="dn">'+(isd?'Concluído (toque para desfazer)':'Marcar como feito')+'</button>';
     view.innerHTML=h;A.enhance(view);try{if(window.ART3)window.ART3.lazy(view,d,n)}catch(e){}
     if(A.afterTab&&$('#cd'))A.afterTab('cod',$('#cd'),d);
     $$('[data-m]',view).forEach(function(c){c.onchange=function(){var m2=S.mat[n],i=+c.dataset.m,k=m2.indexOf(i);if(k>=0)m2.splice(k,1);else m2.push(i);A.save();c.closest('.part').classList.toggle('have',c.checked)}});
     $$('.pch',view).forEach(function(b){b.onclick=function(){var t=$('.parts',view)||$('.sh',view);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
     $('#bn').onclick=function(){go({t:'bench',n:n})};
+    $$('[data-vn]',view).forEach(function(b){b.onclick=function(){go({t:'p',n:+b.dataset.vn})}});
     $('#fv').onclick=function(){A.toggle(S.fav,n);this.textContent=has(S.fav,n)?'★':'☆'};
     $('#dn').onclick=function(){A.toggle(S.done,n);this.textContent=has(S.done,n)?'Concluído (toque para desfazer)':'Marcar como feito';A.toast(has(S.done,n)?'Parabéns!':'Marcação removida')};
   }).catch(function(){view.innerHTML='<div class="empty">Não foi possível abrir o projeto.</div>'});
