@@ -64,7 +64,7 @@ function applyFilter(){
   var M=window.META,S=window.SEARCH;if(!M)return;
   if(!ALLP){ALLP=M.projects.slice();ALLS=(S&&S.p)?S.p.slice():null}
   var is8=cur()==='esp8266';
-  var keep=ALLP.filter(function(p){return is8?p.only==='8266':p.only!=='8266'});
+  var keep=ALLP.filter(function(p){if(!V.arq&&(p.tier==='V'||p.tier==='X'))return false;return is8?p.only==='8266':p.only!=='8266'});
   M.projects.length=0;keep.forEach(function(p){M.projects.push(p)});
   if(S&&S.p&&ALLS){var ok={};keep.forEach(function(p){ok[p.n]=1});S.p.length=0;ALLS.forEach(function(x){if(ok[x.n])S.p.push(x)})}
 }

@@ -155,6 +155,13 @@ var PW=[
  ex:"Batata quente, roleta de LEDs, corrida com largada, escape room, laser tag.",
  onde:"Botões, LEDs, buzzer e display bastam para a maioria. Os maiores usam Wi-Fi, ESP-NOW e sensores.",
  cuidado:"Com crianças, use sempre fonte de 5 V com pouca corrente e nada de laser forte ou peça pequena solta.",
+ re:/$^/},
+{id:"fund",n:"Fundamentos",dk:"Fundamentos",c:"#64748B",ic:"book",demo:"saida",curto:"Técnicas de base, para aprender antes de montar projetos maiores",
+ oque:"Montagens curtas que ensinam uma técnica de cada vez: ler um botão, acender um LED, medir um sensor.",
+ pense:"É o treino de escala antes de tocar a música: simples sozinho, mas necessário para os projetos grandes.",
+ ex:"Ler um sensor de temperatura e mostrar o valor, ou acionar um relé por um botão.",
+ onde:"Funciona em qualquer placa ESP32, em protoboard e com poucos componentes.",
+ cuidado:"Estes projetos são para aprender. Os projetos de vitrine usam estas técnicas para resolver problemas reais.",
  re:/$^/}
 ];
 var PWBY={};PW.forEach(function(p){PWBY[p.id]=p});
@@ -248,7 +255,9 @@ R.proj=function(){
     else if(MT==='poder'){PW.concat([{id:'mais',n:'Mais ideias',c:'#8A7B6B',ic:'box'}]).forEach(function(p){var ids=projectsOf(p.id);if(!ids.length)return;var op=V.open===p.id?' open':'';o+='<details class="acc2" style="--c:'+p.c+'"'+op+'><summary><span class="ti">'+IC(p.ic,20)+'</span><b>'+p.n+'</b><em>'+ids.length+'</em></summary><div>'+ids.map(function(n){return A.pcard(n)}).join('')+'</div></details>'});V.open=null}
     else if(MT==='fav'){o=S.fav.length?S.fav.map(function(n){return A.pcard(n)}).join(''):'<p class="empty">Toque na estrela de um projeto para guardá-lo aqui.</p>'}
     else{if(!S.own.length)o='<p class="empty">Diga quais peças você tem e eu mostro o que dá para montar.</p><button class="btn" id="gb">Marcar minhas peças</button>';else{var can=M.projects.filter(function(p){return !has(S.done,p.n)&&A.feasible(p.n,S.own).length===0});o=can.length?'<p class="empty">Você pode montar '+can.length+' projeto'+(can.length===1?'':'s')+' agora.</p>'+can.map(function(p){return A.pcard(p.n)}).join(''):'<p class="empty">Ainda falta alguma peça para todos. Veja o que falta no mapa de peças.</p><button class="btn" id="gb">Ver minhas peças</button>'}}
-    el.innerHTML=o;A.wire(el);var g=$('#gb',el);if(g)g.onclick=function(){go({t:'build'})}}
+    var nA=(window.META&&META.projects?META.projects.length:0);
+    o+='<div class="arqx" style="margin:22px 0 8px;text-align:center"><button class="btn" id="arqb" style="background:transparent;border:1px solid #64748B;color:inherit">'+(V.arq?'Esconder o arquivo (variações e ideias simples)':'Mostrar o arquivo: variações e ideias simples')+'</button><p class="empty" style="margin-top:8px">Fora da vitrine, nada foi apagado.</p></div>';
+    el.innerHTML=o;A.wire(el);var g=$('#gb',el);if(g)g.onclick=function(){go({t:'build'})};var ab=$('#arqb',el);if(ab)ab.onclick=function(){V.arq=V.arq?0:1;saveV();try{location.reload()}catch(e){}}}
 };
 /* ---------- Mentor ---------- */
 var hasKey=function(){try{return !!localStorage.getItem('dossie.key')}catch(e){return false}};

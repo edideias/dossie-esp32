@@ -48,14 +48,17 @@ function home(){
   h+='<div class="hms3 hmall"><button data-go="proj"><b>Ver todos os '+TOT+' projetos</b><small>Busque por assunto, placa ou nível</small></button></div></div>';
   h+='<div class="hmd" id="hmd">'+slides.concat([0]).map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('')+'</div>';
   h+='<div class="hmsec"><h2>Escolha pelo que quer fazer</h2><button data-go="proj">Ver todos</button></div><div class="hmg">';
-  PW.slice(0,6).forEach(function(p){var n=projectsOf(p.id).length;h+='<button class="hp" data-pw="'+p.id+'"><i>'+IC(p.ic,22)+'</i><b>'+esc(p.dk||p.n)+'</b><small>'+n+' projetos</small></button>'});
+  PW.slice(0,6).concat(PW.filter(function(p){return p.id==='fund'})).forEach(function(p){var n=projectsOf(p.id).length;h+='<button class="hp" data-pw="'+p.id+'"><i>'+IC(p.ic,22)+'</i><b>'+esc(p.dk||p.n)+'</b><small>'+n+' projetos</small></button>'});
   h+='</div>';
   h+='<div class="hmsec"><h2>Fáceis para hoje</h2><button data-go="proj">Ver mais</button></div><div class="hmg">'+list.map(card).join('')+'</div>';
   h+='<button class="hml" data-go="loja"><span class="hli">'+IC('cart',24)+'</span><span><b>Caixinhas prontas</b><small>Montadas e testadas. É só ligar e jogar.</small></span><em>Ver loja</em></button>';
   h+='<button class="hml hm3" data-go="placa"><span class="hli">'+IC('chip',24)+'</span><span><b>Sua placa em 3D</b><small>Gire o ESP32 e toque nos pontos para entender cada parte.</small></span><em>Abrir</em></button>';
   h+='<button class="hml" data-go="help"><span class="hli">'+IC('eye',24)+'</span><span><b>Algo deu errado?</b><small>Descreva ou fotografe. O mentor ajuda a achar a causa.</small></span><em>Pedir ajuda</em></button>';
+  var nArq=(window.META&&window.META.projects||[]).length;
+  h+='<button class="hml" id="arqb"><span class="hli">'+IC('layers',24)+'</span><span><b>'+(X.V.arq?'Esconder o arquivo':'Arquivo de projetos')+'</b><small>'+(X.V.arq?'Voltar só aos projetos principais e à trilha Fundamentos.':'Variações e ideias simples, guardadas fora da vitrine.')+'</small></span><em>'+(X.V.arq?'Esconder':'Mostrar')+'</em></button>';
   h+='</div>';
   view.innerHTML=h;
+  var ab=document.getElementById('arqb');if(ab)ab.onclick=function(){X.V.arq=X.V.arq?0:1;X.saveV();try{window.APP.applyFilter&&window.APP.applyFilter()}catch(e){}location.reload()};
   [].slice.call(view.querySelectorAll('[data-p]')).forEach(function(b){b.onclick=function(){go({t:'p',n:+b.dataset.p})}});
   [].slice.call(view.querySelectorAll('[data-pw]')).forEach(function(b){b.onclick=function(){go({t:'poder',id:b.dataset.pw})}});
   [].slice.call(view.querySelectorAll('[data-go]')).forEach(function(b){b.onclick=function(){go({t:b.dataset.go})}});
