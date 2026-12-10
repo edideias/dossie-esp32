@@ -328,7 +328,7 @@ function stepify(sc){
     var m=mods[order[0]],ws=per[order[0]]||[];
     ws.forEach(function(w,k){
       var add=k===0?[{m:m}]:[];add.push({w:['p:'+w.p,'m:'+m.id+':'+w.idx],c:w.c});
-      out.push({t:'Fio <b>'+CN[w.c]+'</b>: do pino <b>'+pn(w.p)+'</b> da placa ao pino <b>'+esc2(m.pins[w.idx])+'</b> do módulo <b>'+esc2(m.name)+'</b>.',add:add});
+      out.push({t:'Fio <b>'+CN[w.c]+'</b>: do <b>'+pn(w.p)+'</b> da placa ao <b>'+esc2(m.pins[w.idx])+'</b> '+(m.name&&m.name!=='Componente'?'do módulo <b>'+esc2(m.name)+'</b>':'do componente')+'.',add:add});
     });
   }else{
     order.forEach(function(id,k){
