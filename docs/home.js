@@ -55,7 +55,7 @@ function home(){
   h+='<button class="hml hm3" data-go="placa"><span class="hli">'+IC('chip',24)+'</span><span><b>Sua placa em 3D</b><small>Gire o ESP32 e toque nos pontos para entender cada parte.</small></span><em>Abrir</em></button>';
   h+='<button class="hml" data-go="help"><span class="hli">'+IC('eye',24)+'</span><span><b>Algo deu errado?</b><small>Descreva ou fotografe. O mentor ajuda a achar a causa.</small></span><em>Pedir ajuda</em></button>';
   var nArq=(window.META&&window.META.projects||[]).length;
-  h+='<button class="hml" id="arqb"><span class="hli">'+IC('layers',24)+'</span><span><b>'+(X.V.arq?'Esconder o arquivo':'Arquivo de projetos')+'</b><small>'+(X.V.arq?'Voltar só aos projetos principais e à trilha Fundamentos.':'Variações e ideias simples, guardadas fora da vitrine.')+'</small></span><em>'+(X.V.arq?'Esconder':'Mostrar')+'</em></button>';
+  /* arquivo removido: todos os projetos aparecem sempre */
   h+='</div>';
   view.innerHTML=h;
   var ab=document.getElementById('arqb');if(ab)ab.onclick=function(){X.V.arq=X.V.arq?0:1;X.saveV();try{window.APP.applyFilter&&window.APP.applyFilter()}catch(e){}location.reload()};

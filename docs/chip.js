@@ -256,7 +256,7 @@ R.proj=function(){
     else if(MT==='fav'){o=S.fav.length?S.fav.map(function(n){return A.pcard(n)}).join(''):'<p class="empty">Toque na estrela de um projeto para guardá-lo aqui.</p>'}
     else{if(!S.own.length)o='<p class="empty">Diga quais peças você tem e eu mostro o que dá para montar.</p><button class="btn" id="gb">Marcar minhas peças</button>';else{var can=M.projects.filter(function(p){return !has(S.done,p.n)&&A.feasible(p.n,S.own).length===0});o=can.length?'<p class="empty">Você pode montar '+can.length+' projeto'+(can.length===1?'':'s')+' agora.</p>'+can.map(function(p){return A.pcard(p.n)}).join(''):'<p class="empty">Ainda falta alguma peça para todos. Veja o que falta no mapa de peças.</p><button class="btn" id="gb">Ver minhas peças</button>'}}
     var nA=(window.META&&META.projects?META.projects.length:0);
-    o+='<div class="arqx" style="margin:22px 0 8px;text-align:center"><button class="btn" id="arqb" style="background:transparent;border:1px solid #64748B;color:inherit">'+(V.arq?'Esconder o arquivo (variações e ideias simples)':'Mostrar o arquivo: variações e ideias simples')+'</button><p class="empty" style="margin-top:8px">Fora da vitrine, nada foi apagado.</p></div>';
+    
     el.innerHTML=o;A.wire(el);var g=$('#gb',el);if(g)g.onclick=function(){go({t:'build'})};var ab=$('#arqb',el);if(ab)ab.onclick=function(){V.arq=V.arq?0:1;saveV();try{location.reload()}catch(e){}}}
 };
 /* ---------- Mentor ---------- */
