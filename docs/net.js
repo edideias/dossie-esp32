@@ -47,5 +47,25 @@ N[28]={parts:[{id:'ul',t:'mod',name:'Driver ULN2003 (do motor 28BYJ-48)',pins:['
  note:'O motor 28BYJ-48 encaixa direto no conector branco do driver, sem fios soltos.'};
 N[23]={parts:[{id:'b',t:'btn',name:'Botão da campainha'},{id:'bz',t:'buz',name:'Buzzer'}],
  wires:[W('GPIO27','b.A','s'),W('GND','b.B','g'),W('GPIO25','bz.P','s'),W('GND','bz.N','g')]};
+
+N[19]={parts:[{id:'se',t:'mod',name:'Sensor de umidade de solo capacitivo',pins:['VCC','GND','AOUT'],title:'Umidade do solo',col:'green'},
+ {id:'mo',t:'mod',name:'Módulo MOSFET',pins:['SIG','GND','5V','OUT+','OUT−'],title:'Módulo MOSFET',col:'blue'},
+ {id:'bo',t:'mod',name:"Mini bomba d'água 3–6 V",pins:['+','−'],title:'Bomba',col:'gray'}],
+ wires:[W('3V3','se.VCC','p'),W('GND','se.GND','g'),W('GPIO34','se.AOUT','s'),W('GPIO26','mo.SIG','s'),W('GND','mo.GND','g'),W('VIN','mo.5V','p'),W('mo.OUT+','bo.+','p'),W('mo.OUT−','bo.−','g')],
+ note:'Ligação sugerida: a tabela do projeto não diz como a bomba liga ao módulo. Usei o padrão: 5 V entra no módulo e a bomba fica nas saídas dele.'};
+N[354]={parts:[{id:'us',t:'mod',name:'Sensor JSN-SR04T (à prova d água)',pins:['5V','TRIG','ECHO','GND'],title:'JSN-SR04T',col:'black'},
+ {id:'r1',t:'rp',name:'Resistor 1 kΩ',val:'1k'},{id:'r2',t:'rp',name:'Resistor 2 kΩ',val:'2k'},{id:'rl',t:'rele',name:'Módulo relé'}],
+ wires:[W('VIN','us.5V','p'),W('GND','us.GND','g'),W('GPIO5','us.TRIG','s'),W('us.ECHO','r1.A','d'),W('GPIO18','r1.B','d'),W('r1.B','r2.A','d'),W('GND','r2.B','g'),
+  W('VIN','rl.VCC','p'),W('GND','rl.GND','g'),W('GPIO26','rl.IN','s')],
+ note:'Ligação sugerida: o divisor de 1 kΩ + 2 kΩ baixa o sinal ECHO de 5 V para 3,3 V. A bomba liga nos contatos do relé (lado da carga, não desenhado).'};
+N[18]={parts:[{id:'rf',t:'mod',name:'Leitor RFID RC522',pins:['SDA','SCK','MOSI','MISO','GND','RST','3V3'],title:'RC522',col:'blue'},
+ {id:'rl',t:'rele',name:'Módulo relé (solenoide)'},{id:'l',t:'led',cor:'green',name:'LED verde'},{id:'bz',t:'buz',name:'Buzzer'}],
+ wires:[W('GPIO5','rf.SDA','d'),W('GPIO18','rf.SCK','c'),W('GPIO23','rf.MOSI','s'),W('GPIO19','rf.MISO','s'),W('GPIO22','rf.RST','s'),W('3V3','rf.3V3','p'),W('GND','rf.GND','g'),
+  W('GPIO26','rl.IN','s'),W('VIN','rl.VCC','p'),W('GND','rl.GND','g'),W('GPIO25','l.A','o','330'),W('GND','l.K','g'),W('GPIO27','bz.P','s'),W('GND','bz.N','g')],
+ note:'Ligação sugerida para a energia do relé (5 V). O lado do solenoide (fonte 12 V e diodo) não está desenhado.'};
+N[21]={parts:[{id:'ld',t:'mod',name:'Radar HLK-LD2410C',pins:['VCC','GND','TX','RX','OUT'],title:'LD2410C',col:'green'},{id:'rl',t:'rele',name:'Módulo relé'}],
+ wires:[W('VIN','ld.VCC','p'),W('GND','ld.GND','g'),W('GPIO16','ld.TX','d'),W('GPIO17','ld.RX','d'),W('GPIO27','ld.OUT','s'),
+  W('GPIO26','rl.IN','s'),W('VIN','rl.VCC','p'),W('GND','rl.GND','g')],
+ note:'Ligação sugerida: a tabela diz "relé / LED" no pino 26; desenhei o módulo de relé. O fio TX do radar vai no pino de recepção (16) e o RX no de envio (17).'};
 window.NET=window.NET||{};for(var k in N)window.NET[k]=N[k];
 })();
