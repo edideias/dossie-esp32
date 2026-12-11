@@ -34,5 +34,18 @@ N[455]={parts:[{id:'vl',t:'mod',name:'VL53L0X',pins:['VIN','GND','SCL','SDA'],ti
   W('GPIO21','ol.SDA','d'),W('GPIO22','ol.SCL','c'),W('3V3','ol.VCC','p'),W('GND','ol.GND','g'),W('GPIO25','b.A','s'),W('GND','b.B','g')]};
 N[20]={parts:[{id:'fi',t:'mod',name:'Fita WS2812B',pins:['DIN','5V','GND'],title:'Fita WS2812B',col:'black'},FON('fo',5),{id:'cp',t:'cap',name:'Capacitor 1000 µF'}],
  wires:[W('GPIO18','fi.DIN','s','330'),W('fo.5V','fi.5V','p'),W('fo.GND','fi.GND','g'),W('GND','fo.GND','g'),W('fo.5V','cp.P','p'),W('fo.GND','cp.N','g')]};
+
+N[49]={parts:[{id:'tb',t:'mod',name:'Driver TB6612FNG',pins:['VM','VCC','GND','STBY','PWMA','AIN1','AIN2','AO1','AO2'],title:'TB6612FNG',col:'red'},
+ {id:'bt',t:'mod',name:'Bateria dos motores (6 V)',pins:['+','GND'],title:'Bateria 6 V',col:'red'},
+ {id:'mt',t:'mod',name:'Motor DC com caixa de redução',pins:['M1','M2'],title:'Motor DC',col:'gray'},
+ {id:'pt',t:'pot',name:'Potenciômetro 10 kΩ'}],
+ wires:[W('bt.+','tb.VM','p'),W('3V3','tb.VCC','p'),W('GND','tb.GND','g'),W('bt.GND','tb.GND','g'),W('3V3','tb.STBY','p'),
+  W('GPIO25','tb.PWMA','s'),W('GPIO26','tb.AIN1','s'),W('GPIO27','tb.AIN2','s'),W('tb.AO1','mt.M1','o'),W('tb.AO2','mt.M2','o'),
+  W('3V3','pt.P1','p'),W('GPIO34','pt.W','s'),W('GND','pt.P3','g')]};
+N[28]={parts:[{id:'ul',t:'mod',name:'Driver ULN2003 (do motor 28BYJ-48)',pins:['IN1','IN2','IN3','IN4','GND','5V'],title:'ULN2003',col:'blue'},FON('fo',5)],
+ wires:[W('GPIO16','ul.IN1','s'),W('GPIO17','ul.IN2','s'),W('GPIO18','ul.IN3','s'),W('GPIO19','ul.IN4','s'),W('fo.5V','ul.5V','p'),W('fo.GND','ul.GND','g'),W('GND','ul.GND','g')],
+ note:'O motor 28BYJ-48 encaixa direto no conector branco do driver, sem fios soltos.'};
+N[23]={parts:[{id:'b',t:'btn',name:'Botão da campainha'},{id:'bz',t:'buz',name:'Buzzer'}],
+ wires:[W('GPIO27','b.A','s'),W('GND','b.B','g'),W('GPIO25','bz.P','s'),W('GND','bz.N','g')]};
 window.NET=window.NET||{};for(var k in N)window.NET[k]=N[k];
 })();
