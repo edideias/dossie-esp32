@@ -14,6 +14,8 @@ LEFT[2]='GPIO36';LEFT[3]='GPIO39';
 var BOARDS={
  esp32:{BW:100,BH:190,PADL:5,PADR:95,PY0:12,n:19,LEFT:LEFT.slice(),RIGHT:RIGHT.slice(),SILKL:SILKL.slice(),SILKR:SILKR.slice(),ALIAS:ALIAS,gnd:[{s:'L',i:13},{s:'R',i:0},{s:'R',i:6}]},
  cam:{BW:92,BH:134,PADL:5,PADR:87,PY0:52,n:8,LEFT:['5V','GND','GPIO12','GPIO13','GPIO15','GPIO14','GPIO2','GPIO4'],RIGHT:['3V3','GPIO16','GPIO0','GND','VCC','U0R','U0T','GND'],SILKL:['5V','GND','IO12','IO13','IO15','IO14','IO2','IO4'],SILKR:['3V3','IO16','IO0','GND','VCC','U0R','U0T','GND'],ALIAS:{'VIN':'5V','V5':'5V','RX':'U0R','TX':'U0T','RXD':'U0R','TXD':'U0T','U0RXD':'U0R','U0TXD':'U0T'},gnd:[{s:'L',i:1},{s:'R',i:3},{s:'R',i:7}]},
+ s3:{gen:'ESP32-S3',BW:100,BH:250,PADL:5,PADR:95,PY0:12,n:22,LEFT:['3V3','3V3','RST','GPIO4','GPIO5','GPIO6','GPIO7','GPIO15','GPIO16','GPIO17','GPIO18','GPIO8','GPIO3','GPIO46','GPIO9','GPIO10','GPIO11','GPIO12','GPIO13','GPIO14','5V','GND'],RIGHT:['GND','GPIO43','GPIO44','GPIO1','GPIO2','GPIO42','GPIO41','GPIO40','GPIO39','GPIO38','GPIO37','GPIO36','GPIO35','GPIO0','GPIO45','GPIO48','GPIO47','GPIO21','GPIO20','GPIO19','GND','GND'],SILKL:['3V3','3V3','RST','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V','GND'],SILKR:['GND','43','44','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','GND','GND'],ALIAS:{'VIN':'5V','V5':'5V','TX':'GPIO43','RX':'GPIO44'},gnd:[{s:'L',i:21},{s:'R',i:0},{s:'R',i:20},{s:'R',i:21}]},
+ c3:{gen:'ESP32-C3',BW:92,BH:128,PADL:5,PADR:87,PY0:44,n:8,LEFT:['5V','GND','3V3','GPIO4','GPIO3','GPIO2','GPIO1','GPIO0'],RIGHT:['GPIO5','GPIO6','GPIO7','GPIO8','GPIO9','GPIO10','GPIO20','GPIO21'],SILKL:['5V','G','3V3','4','3','2','1','0'],SILKR:['5','6','7','8','9','10','20','21'],ALIAS:{'VIN':'5V','V5':'5V'},gnd:[{s:'L',i:1}]},
  d1:{BW:92,BH:128,PADL:5,PADR:87,PY0:44,n:8,LEFT:['RST','A0','D0','D5','D6','D7','D8','3V3'],RIGHT:['TX','RX','D1','D2','D3','D4','GND','5V'],SILKL:['RST','A0','D0','D5','D6','D7','D8','3V3'],SILKR:['TX','RX','D1','D2','D3','D4','G','5V'],ALIAS:{'VIN':'5V','V5':'5V','TXD':'TX','RXD':'RX'},gnd:[{s:'R',i:6}]}
 };
 var CUR=BOARDS.esp32;
@@ -54,6 +56,7 @@ function G(){return '<defs>'+
 function board(used){
   if(CUR===BOARDS.d1)return boardD1(used);
   if(CUR===BOARDS.cam)return boardCam(used);
+  if(CUR.gen)return boardGen(used);
   var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="5" fill="url(#fzPcbK)"/></g>';
   // antena
   s+='<rect x="28" y="4" width="44" height="26" rx="2" fill="#0d0f11"/><path d="M32 10h36M32 10v6h28v6h-22v5" fill="none" stroke="#c9a227" stroke-width="1.6" opacity=".85"/>';
@@ -76,6 +79,16 @@ function board(used){
     s+='<text x="'+(PADL+7)+'" y="'+(y+2.2)+'" font-size="5.6" fill="'+(uL?'#fff':'#9aa3ab')+'" font-weight="'+(uL?700:500)+'" font-family="Arial,sans-serif">'+SILKL[i]+'</text>';
     s+='<text x="'+(PADR-7)+'" y="'+(y+2.2)+'" font-size="5.6" text-anchor="end" fill="'+(uR?'#fff':'#9aa3ab')+'" font-weight="'+(uR?700:500)+'" font-family="Arial,sans-serif">'+SILKR[i]+'</text>';
   }
+  return s}
+function boardGen(used){
+  var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="4" fill="url(#fzPcbK)"/></g>';
+  s+='<rect x="26" y="4" width="'+(BW-52)+'" height="20" rx="1.5" fill="#0d0f11"/><path d="M30 9h'+(BW-60)+'M30 9v5h'+(BW-70)+'v5h-20" fill="none" stroke="#c9a227" stroke-width="1.4" opacity=".85"/>';
+  s+='<rect x="24" y="26" width="'+(BW-48)+'" height="34" rx="2" fill="url(#fzSil)" stroke="#7d8389" stroke-width=".6"/><text x="'+(BW/2)+'" y="46" font-size="5" font-weight="700" text-anchor="middle" fill="#6d7378" font-family="Arial,sans-serif">'+CUR.gen+'</text>';
+  s+='<rect x="'+(BW/2-16)+'" y="'+(BH-26)+'" width="32" height="24" rx="2" fill="url(#fzSil)" stroke="#7d8389" stroke-width=".7"/><rect x="'+(BW/2-11)+'" y="'+(BH-21)+'" width="22" height="8" rx="1" fill="#2a2e33"/>';
+  for(var i=0;i<NP;i++){var y=PY0+i*PITCH,uL=used.L[i],uR=used.R[i];
+    s+=pad(PADL,y,uL)+pad(PADR,y,uR);
+    s+='<text x="'+(PADL+7)+'" y="'+(y+2.2)+'" font-size="5.6" fill="'+(uL?'#fff':'#9aa3ab')+'" font-weight="'+(uL?700:500)+'" font-family="Arial,sans-serif">'+SILKL[i]+'</text>';
+    s+='<text x="'+(PADR-7)+'" y="'+(y+2.2)+'" font-size="5.6" text-anchor="end" fill="'+(uR?'#fff':'#9aa3ab')+'" font-weight="'+(uR?700:500)+'" font-family="Arial,sans-serif">'+SILKR[i]+'</text>'}
   return s}
 function boardCam(used){
   var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="4" fill="url(#fzPcbB)"/></g>';
