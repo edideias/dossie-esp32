@@ -8,7 +8,7 @@ if(A.pcard&&!A.pcard.__hm){var pc0=A.pcard;A.pcard=function(n){var h=pc0.apply(t
 R.placa=function(){return oldHome.apply(this,arguments)};
 function cover(n){
   try{var d=window.PDATA&&window.PDATA[n];var svg=window.ART&&d&&window.ART.cover(d,n);if(!svg)return '';
-    return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '))}catch(e){return ''}
+    return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg.indexOf('preserveAspectRatio')>0?svg:svg.replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '))}catch(e){return ''}
 }
 function proj(n){return A.P[n]||{}}
 function card(n){

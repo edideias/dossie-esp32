@@ -173,3 +173,22 @@ var U=0;function uid(x){var u='_'+(++U);return x.replace(/(id="|url\(#)(cgl|cg|s
 var _c=cover,_d=diagram;cover=function(d,n){return uid(_c(d,n))};diagram=function(d){var r=_d(d);return r?uid(r):r};
 window.ART={cover:cover,diagram:diagram,strip:strip,thumb:thumb,PWC:PWC,CP:CP,esc:esc,pk:partKind};
 })();
+
+/* Capas: quando o projeto tem diagrama de ligação, a capa é o próprio diagrama (estilo Fritzing). */
+(function(){
+  var A=window.ART;if(!A||A.__fz)return;A.__fz=1;var c0=A.cover;
+  A.cover=function(d,n){
+    try{
+      if(window.FZ&&window.NET&&window.NET[n]){
+        var s=window.FZ.render(window.NET[n]);
+        var m=s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+        if(m){
+          s=s.replace('<svg class="fz"','<svg class="fz fzcover" preserveAspectRatio="xMidYMid meet"');
+          s=s.replace(/(<svg[^>]*>)/,'$1<rect x="0" y="0" width="'+m[1]+'" height="'+m[2]+'" fill="#1b1f24"/>');
+          return s;
+        }
+      }
+    }catch(e){}
+    return c0(d,n);
+  };
+})();
