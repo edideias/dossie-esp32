@@ -203,3 +203,5 @@ body .lch button.on{border-color:var(--ac) !important;outline:0}
 /* capas com diagrama: mostrar inteiro, sem cortar */
 .hci img,.hmxi img,.pc .ti.thb img{object-fit:contain !important;background:#1b1f24}
 .hci,.hmxi{background:#1b1f24}
+
+.cvf .fzcover{max-height:480px;background:#1b1f24}.cvf{background:#1b1f24}
