@@ -67,5 +67,16 @@ N[21]={parts:[{id:'ld',t:'mod',name:'Radar HLK-LD2410C',pins:['VCC','GND','TX','
  wires:[W('VIN','ld.VCC','p'),W('GND','ld.GND','g'),W('GPIO16','ld.TX','d'),W('GPIO17','ld.RX','d'),W('GPIO27','ld.OUT','s'),
   W('GPIO26','rl.IN','s'),W('VIN','rl.VCC','p'),W('GND','rl.GND','g')],
  note:'Ligação sugerida: a tabela diz "relé / LED" no pino 26; desenhei o módulo de relé. O fio TX do radar vai no pino de recepção (16) e o RX no de envio (17).'};
+
+N[99]={parts:[{id:'dr',t:'mod',name:'Ponte H L298N',pins:['IN1','IN2','IN3','IN4','12V','GND','OUT1','OUT2','OUT3','OUT4'],title:'Ponte H L298N',col:'red'},
+ {id:'bt',t:'mod',name:'Bateria dos motores',pins:['+','GND'],title:'Bateria',col:'red'},
+ {id:'m1',t:'mod',name:'Motor esquerdo',pins:['M1','M2'],title:'Motor E',col:'gray'},{id:'m2',t:'mod',name:'Motor direito',pins:['M1','M2'],title:'Motor D',col:'gray'}],
+ wires:[W('GPIO26','dr.IN1','s'),W('GPIO27','dr.IN2','s'),W('GPIO14','dr.IN3','s'),W('GPIO12','dr.IN4','s'),W('GND','dr.GND','g'),W('bt.+','dr.12V','p'),W('bt.GND','dr.GND','g'),
+  W('dr.OUT1','m1.M1','o'),W('dr.OUT2','m1.M2','o'),W('dr.OUT3','m2.M1','o'),W('dr.OUT4','m2.M2','o')],
+ note:'Ligação sugerida nos motores: esquerdo nas saídas OUT1/OUT2 e direito em OUT3/OUT4 (se o carro andar ao contrário, troque os dois fios do motor).'};
+N[399]={parts:[{id:'dr',t:'mod',name:'Ponte H L298N',pins:['IN1','IN2','ENA','12V','GND','OUT1','OUT2'],title:'Ponte H L298N',col:'red'},
+ {id:'bt',t:'mod',name:'Fonte do motor',pins:['+','GND'],title:'Fonte',col:'red'},{id:'m1',t:'mod',name:'Motor DC',pins:['M1','M2'],title:'Motor DC',col:'gray'}],
+ wires:[W('GPIO25','dr.IN1','s'),W('GPIO26','dr.IN2','s'),W('GPIO27','dr.ENA','s'),W('bt.+','dr.12V','p'),W('bt.GND','dr.GND','g'),W('GND','dr.GND','g'),W('dr.OUT1','m1.M1','o'),W('dr.OUT2','m1.M2','o')],
+ note:'Ligação sugerida no motor: nas saídas OUT1 e OUT2 do módulo.'};
 window.NET=window.NET||{};for(var k in N)window.NET[k]=N[k];
 })();
