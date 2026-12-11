@@ -95,6 +95,13 @@ function visual(d,n,sel){
   return h}
 function redraw(root){var n=+root.id.slice(3),d=window.PDATA&&window.PDATA[n],sel=[];root.querySelectorAll('input[data-mi]:checked').forEach(function(i){sel.push(i.getAttribute('data-mi'))});var h=root.querySelector('.mtvb');if(h)h.innerHTML=visual(d,n,sel)}
 document.addEventListener('change',function(e){var r=e.target.closest&&e.target.closest('.mtg');if(r&&e.target.matches('input[data-mi]'))try{redraw(r)}catch(_){}});
+
+window.MONTAGEM_CATALOGO=function(){var out={},add=function(n,d){var k=n.toLowerCase();if(!out[k])out[k]={nome:n,desc:d||''}};
+  Object.keys(BYPW).forEach(function(k){BYPW[k].forEach(function(x){add(x.b,x.w)})});
+  ['Sensor BME280','Suporte pan-tilt + 2 servos SG90','Fita WS2812B 1 m','Módulo TP4056 + bateria 18650','Caixa para ESP32','Display TFT 2,4″ SPI','Display OLED I2C 0,96″','Amplificador MAX98357A + alto-falante 3 W','Buzzer ativo 5 V','Servo SG90','Sensor HC-SR04'].forEach(function(n){add(n,'')});
+  var c={};try{Object.keys(window.PDATA||{}).forEach(function(k){((window.PDATA[k]||{}).mat||[]).forEach(function(x){c[x.i]=(c[x.i]||0)+1})})}catch(e){}
+  Object.keys(c).filter(function(i){return c[i]>=8&&i.length<48}).forEach(function(i){add(i,'Peça usada em '+c[i]+' projetos do app')});
+  return Object.keys(out).map(function(k){return out[k]})};
 function block(d,n){
   var net=window.NET&&window.NET[n],k=kinds(net),np=k._n||0;
   var id=(net&&net.board==='d1')?'Wemos D1 Mini':(net&&net.board==='s3')?'ESP32-S3':(net&&net.board==='c3')?'ESP32-C3':(net&&net.board==='cam')?'ESP32-CAM':'ESP32';
@@ -108,7 +115,7 @@ function block(d,n){
   if(k.rele||k.mosfet||k.motor)h+='<div class="card mt1 mtw"><b>Atenção</b><p>Motor, relé e peças de mais força usam <b>fonte própria</b>, com o GND ligado ao da placa. '+(k.rele?'O relé só deve ligar a tomada com tudo pronto, dentro de caixa fechada e com ajuda de quem entende de instalação elétrica.':'')+'</p></div>';
   h+='<div class="card mt1"><b>3 · Incremente</b><p>Marque o que você quer somar a este projeto:</p>'+inc.map(function(x,i){return '<label class="mti"><input type="checkbox" '+(i<2?'checked ':'')+'data-mi="'+esc(x.b)+'"><span><b>'+esc(x.t)+'</b><small>'+esc(x.w)+'</small></span></label>'}).join('')+'</div>';
   h+='<div class="card mt1"><b>4 · Ou receba pronto</b><p>Na loja tem caixinhas montadas e testadas, é só ligar.</p></div>';
-  h+='<button class="btn" data-mlist="'+n+'">Levar minha lista para a loja</button><p class="hint" style="margin:8px 0 0">Copia a lista (peças do projeto + o que você marcou em "Incremente") e abre a loja.</p></div>';
+  h+='<button class="btn" data-mlist="'+n+'">Levar minha lista para a loja</button><p class="hint" style="margin:8px 0 0">Copia a lista, põe no carrinho as peças que já estão à venda e abre a loja.</p></div>';
   return h}
 window.MONTAGEM=function(d,n){try{return block(d,n)}catch(e){return ''}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mlist]');if(!b)return;e.preventDefault();
@@ -117,7 +124,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   var root=b.closest('.mtg'),sel=[];root&&root.querySelectorAll('input[data-mi]:checked').forEach(function(i){sel.push(i.getAttribute('data-mi'))});
   if(sel.length){L.push('','Incrementos:');sel.forEach(function(x){L.push('- '+x)})}
   var txt=L.join('\n');try{localStorage.setItem('dossie.loja.lista',txt)}catch(_){}
-  var done=function(){try{window.APP.go({t:'loja'})}catch(_){}};
-  try{navigator.clipboard.writeText(txt).then(function(){alert('Lista copiada! Cole na conversa ou no pedido da loja.');done()},function(){done()})}catch(_){done()}});
+  var done=function(){var names=kit(d,np).concat(sel);var go=function(){try{window.APP.go({t:'loja'})}catch(_){}};try{window.LOJA_ADD(names).then(function(c){try{var e=document.getElementById('toast');if(e){e.textContent=c?c+' peça(s) já no seu carrinho':'Nenhuma peça com preço na loja ainda — lista copiada';e.hidden=false}}catch(_){}go()})}catch(_){go()}};
+  try{navigator.clipboard.writeText(txt).then(function(){done()},function(){done()})}catch(_){done()}});
 var st=document.createElement('style');st.textContent='.mtg .card{margin:10px 0}.mtg .card>b{display:block;font-size:1.05em}.mtg .card p{margin:6px 0}.mtg b{display:inline}.mtg .card>b{display:block}.mtg .mtl{margin:6px 0 2px 18px;padding:0}.mtg .mtl li{margin:3px 0}.mtg .mtw{border:1px solid #F59E0B;background:rgba(245,158,11,.08)}.mtg .mti{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.mtg .mti input{width:22px;height:22px;margin-top:2px;flex:none}.mtg .mti span b{display:block}.mtg .mti small{display:block;opacity:.7}';document.head.appendChild(st);
 })();
