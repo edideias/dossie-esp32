@@ -18,5 +18,5 @@ N[9]={parts:[{id:'sv',t:'servo',name:'Servo SG90'},{id:'pot',t:'pot',name:'Poten
  wires:[W('VIN','sv.VCC','p'),W('GND','sv.GND','g'),W('GPIO13','sv.SIG','s'),W('3V3','pot.P1','p'),W('GPIO34','pot.W','s'),W('GND','pot.P3','g'),W('VIN','cap.P','p'),W('GND','cap.N','g')]};
 N[14]={parts:[{id:'rl',t:'rele',name:'Módulo relé'},{id:'b',t:'btn',name:'Botão'}],
  wires:[W('VIN','rl.VCC','p'),W('GND','rl.GND','g'),W('GPIO26','rl.IN','s'),W('GPIO27','b.A','s'),W('GND','b.B','g')]};
-window.NET=N;
+window.NET=window.NET||{};for(var k in N)window.NET[k]=N[k];
 })();

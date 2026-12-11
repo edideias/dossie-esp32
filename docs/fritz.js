@@ -4,18 +4,24 @@
 'use strict';
 var K=3.55;                       // unidades por mm
 var BW=100,BH=190,PITCH=9.02;     // placa DevKit de 38 pinos, vertical, USB embaixo
-var PADL=5,PADR=95,PY0=12;
+var PADL=5,PADR=95,PY0=12,NP=19;
 var LEFT=['3V3','EN','VP','VN','GPIO34','GPIO35','GPIO32','GPIO33','GPIO25','GPIO26','GPIO27','GPIO14','GPIO12','GND','GPIO13','SD2','SD3','CMD','VIN'];
 var RIGHT=['GND','GPIO23','GPIO22','TX','RX','GPIO21','GND','GPIO19','GPIO18','GPIO5','GPIO17','GPIO16','GPIO4','GPIO0','GPIO2','GPIO15','SD1','SD0','CLK'];
 var SILKL=['3V3','EN','VP','VN','34','35','32','33','25','26','27','14','12','GND','13','D2','D3','CMD','5V'];
 var SILKR=['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','D1','D0','CLK'];
 var ALIAS={'TX0':'TX','RX0':'RX','TXD':'TX','RXD':'RX','5V':'VIN','V5':'VIN','VP':'GPIO36','VN':'GPIO39','GPIO1':'TX','GPIO3':'RX'};
 LEFT[2]='GPIO36';LEFT[3]='GPIO39';
+var BOARDS={
+ esp32:{BW:100,BH:190,PADL:5,PADR:95,PY0:12,n:19,LEFT:LEFT.slice(),RIGHT:RIGHT.slice(),SILKL:SILKL.slice(),SILKR:SILKR.slice(),ALIAS:ALIAS,gnd:[{s:'L',i:13},{s:'R',i:0},{s:'R',i:6}]},
+ d1:{BW:92,BH:128,PADL:5,PADR:87,PY0:44,n:8,LEFT:['RST','A0','D0','D5','D6','D7','D8','3V3'],RIGHT:['TX','RX','D1','D2','D3','D4','GND','5V'],SILKL:['RST','A0','D0','D5','D6','D7','D8','3V3'],SILKR:['TX','RX','D1','D2','D3','D4','G','5V'],ALIAS:{'VIN':'5V','V5':'5V','TXD':'TX','RXD':'RX'},gnd:[{s:'R',i:6}]}
+};
+var CUR=BOARDS.esp32;
+function useBoard(nm){CUR=BOARDS[nm||'esp32']||BOARDS.esp32;BW=CUR.BW;BH=CUR.BH;PADL=CUR.PADL;PADR=CUR.PADR;PY0=CUR.PY0;NP=CUR.n;LEFT=CUR.LEFT;RIGHT=CUR.RIGHT;SILKL=CUR.SILKL;SILKR=CUR.SILKR;ALIAS=CUR.ALIAS}
 function pinInfo(name,pref,y){
   name=ALIAS[name]||name;
   var li=LEFT.indexOf(name),ri=RIGHT.indexOf(name);
   if(name==='GND'){
-    var opts=[];[13].forEach(function(i){opts.push({s:'L',i:i})});[0,6].forEach(function(i){opts.push({s:'R',i:i})});
+    var opts=CUR.gnd.slice();
     var best=null,bd=1e9;opts.forEach(function(o){if(pref&&o.s!==pref)return;var d=Math.abs(PY0+o.i*PITCH-(y==null?BH/2:y));if(d<bd){bd=d;best=o}});
     if(!best)best=opts[0];return best}
   if(li>=0&&ri>=0)return {s:pref||'L',i:pref==='R'?ri:li};
@@ -28,6 +34,8 @@ function G(){return '<defs>'+
 '<linearGradient id="fzPcbB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b6fd1"/><stop offset="1" stop-color="#174a9a"/></linearGradient>'+
 '<linearGradient id="fzPcbR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e03a3a"/><stop offset="1" stop-color="#a51d1d"/></linearGradient>'+
 '<linearGradient id="fzPcbK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3238"/><stop offset="1" stop-color="#14171a"/></linearGradient>'+
+'<linearGradient id="fzPcbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e44"/><stop offset="1" stop-color="#1b6b2d"/></linearGradient>'+
+'<linearGradient id="fzPcbP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7048c6"/><stop offset="1" stop-color="#432a85"/></linearGradient>'+
 '<linearGradient id="fzSil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f6"/><stop offset=".5" stop-color="#bfc4c9"/><stop offset="1" stop-color="#8e949a"/></linearGradient>'+
 '<linearGradient id="fzSilH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e949a"/><stop offset=".4" stop-color="#f4f5f6"/><stop offset="1" stop-color="#9aa0a6"/></linearGradient>'+
 '<linearGradient id="fzWht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3e7"/></linearGradient>'+
@@ -43,6 +51,7 @@ function G(){return '<defs>'+
 
 /* ---------- placa ---------- */
 function board(used){
+  if(CUR===BOARDS.d1)return boardD1(used);
   var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="5" fill="url(#fzPcbK)"/></g>';
   // antena
   s+='<rect x="28" y="4" width="44" height="26" rx="2" fill="#0d0f11"/><path d="M32 10h36M32 10v6h28v6h-22v5" fill="none" stroke="#c9a227" stroke-width="1.6" opacity=".85"/>';
@@ -59,12 +68,23 @@ function board(used){
   // usb micro
   s+='<rect x="34" y="166" width="32" height="25" rx="2" fill="url(#fzSil)" stroke="#7d8389" stroke-width=".7"/><rect x="39" y="170" width="22" height="9" rx="1" fill="#2a2e33"/><rect x="39" y="172" width="22" height="2.4" fill="#454b52"/>';
   // pinos + legendas
-  for(var i=0;i<19;i++){
+  for(var i=0;i<NP;i++){
     var y=PY0+i*PITCH,uL=used.L[i],uR=used.R[i];
     s+=pad(PADL,y,uL)+pad(PADR,y,uR);
     s+='<text x="'+(PADL+7)+'" y="'+(y+2.2)+'" font-size="5.6" fill="'+(uL?'#fff':'#9aa3ab')+'" font-weight="'+(uL?700:500)+'" font-family="Arial,sans-serif">'+SILKL[i]+'</text>';
     s+='<text x="'+(PADR-7)+'" y="'+(y+2.2)+'" font-size="5.6" text-anchor="end" fill="'+(uR?'#fff':'#9aa3ab')+'" font-weight="'+(uR?700:500)+'" font-family="Arial,sans-serif">'+SILKR[i]+'</text>';
   }
+  return s}
+function boardD1(used){
+  var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="4" fill="url(#fzPcbB)"/></g>';
+  s+='<rect x="26" y="4" width="40" height="22" rx="1.5" fill="#0d0f11"/><path d="M30 9h32M30 9v5h26v5h-20" fill="none" stroke="#c9a227" stroke-width="1.4" opacity=".85"/>';
+  s+='<rect x="24" y="24" width="44" height="40" rx="2" fill="url(#fzSil)" stroke="#7d8389" stroke-width=".6"/><text x="46" y="48" font-size="5.2" font-weight="700" text-anchor="middle" fill="#6d7378" font-family="Arial,sans-serif">ESP-12F</text>';
+  s+='<rect x="30" y="76" width="14" height="14" rx="1.5" fill="#0b0c0d" stroke="#3a3f44" stroke-width=".6"/><rect x="52" y="78" width="12" height="9" rx="1" fill="#0b0c0d" stroke="#3a3f44" stroke-width=".6"/><rect x="34" y="96" width="9" height="7" rx="1" fill="#c9a227"/>';
+  s+='<rect x="28" y="110" width="36" height="18" rx="2" fill="url(#fzSil)" stroke="#7d8389" stroke-width=".7"/><rect x="33" y="115" width="26" height="8" rx="1" fill="#2a2e33"/>';
+  for(var i=0;i<NP;i++){var y=PY0+i*PITCH,uL=used.L[i],uR=used.R[i];
+    s+=pad(PADL,y,uL)+pad(PADR,y,uR);
+    s+='<text x="'+(PADL+7)+'" y="'+(y+2.2)+'" font-size="5.8" fill="'+(uL?'#fff':'#c3d3f0')+'" font-weight="'+(uL?700:500)+'" font-family="Arial,sans-serif">'+SILKL[i]+'</text>';
+    s+='<text x="'+(PADR-7)+'" y="'+(y+2.2)+'" font-size="5.8" text-anchor="end" fill="'+(uR?'#fff':'#c3d3f0')+'" font-weight="'+(uR?700:500)+'" font-family="Arial,sans-serif">'+SILKR[i]+'</text>'}
   return s}
 function pad(x,y,u){return '<circle cx="'+x+'" cy="'+y+'" r="3.4" fill="#c9a227"/><circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#14171a"/>'+(u?'<circle cx="'+x+'" cy="'+y+'" r="5" fill="none" stroke="#ffd43b" stroke-width="1"/>':'')}
 
@@ -94,6 +114,20 @@ PART.cap=function(){return {w:56,h:44,pins:{P:[0,14],N:[0,30]},lab:{P:'+',N:'−
   svg:legs([14,30],18)+'<rect x="18" y="4" width="30" height="36" rx="3" fill="#1c3f8f"/><rect x="18" y="4" width="8" height="36" rx="3" fill="#cfd4da"/><path d="M22 10v24" stroke="#1c3f8f" stroke-width="1.4"/><rect x="48" y="6" width="5" height="32" rx="2" fill="url(#fzSil)"/><path d="M30 10h12M30 16h12" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>'}};
 PART.rele=function(){return {w:92,h:62,pins:{VCC:[0,14],GND:[0,31],IN:[0,48]},
   svg:legs([14,31,48],16)+'<rect x="14" y="0" width="78" height="62" rx="3" fill="url(#fzPcbR)"/><rect x="26" y="7" width="36" height="32" rx="2" fill="#2d5fd1"/><rect x="26" y="7" width="36" height="32" rx="2" fill="none" stroke="#fff" stroke-opacity=".45"/><g fill="#fff" opacity=".7"><rect x="31" y="14" width="24" height="2.2" rx="1"/><rect x="31" y="21" width="18" height="2.2" rx="1"/></g><rect x="66" y="8" width="23" height="30" rx="2" fill="#1c7ed6"/><g fill="#d4af37"><circle cx="72" cy="18" r="3.2"/><circle cx="72" cy="31" r="3.2"/><circle cx="83" cy="18" r="3.2"/><circle cx="83" cy="31" r="3.2"/></g><rect x="20" y="46" width="8" height="5" fill="#101214"/><rect x="34" y="46" width="6" height="5" fill="#2fa84f"/><rect x="46" y="46" width="14" height="10" fill="#0f1113"/>'}};
+
+/* módulo genérico (placa de expansão): corpo colorido + pinos nomeados */
+var MCOL={blue:['fzPcbB','#0f3d86'],red:['fzPcbR','#7a1410'],black:['fzPcbK','#3a3f44'],green:['fzPcbG','#14502a'],purple:['fzPcbP','#3d1f66'],brown:['fzBrn','#a98445'],gray:['fzSil','#7d8389']};
+PART.mod=function(o){
+  var pins=o.pins||['A','B'],n=pins.length,step=12,top=8,h=Math.max(30,top*2+(n-1)*step),W0=Math.max(64,28+(o.title?Math.min(48,String(o.title).length*3.4):0)),ps={},y=[],i;
+  for(i=0;i<n;i++){ps[pins[i]]=[0,top+i*step];y.push(top+i*step)}
+  var c=MCOL[o.col||'blue']||MCOL.blue,bx=24,bw=W0-bx;
+  var chips='<rect x="'+(bx+6)+'" y="'+(h-17)+'" width="12" height="9" rx="1" fill="#0b0c0d" stroke="#3a3f44" stroke-width=".5"/><rect x="'+(bx+bw-18)+'" y="5" width="10" height="7" rx="1" fill="#0b0c0d" stroke="#3a3f44" stroke-width=".5"/><circle cx="'+(bx+bw-8)+'" cy="'+(h-8)+'" r="2" fill="#d4af37"/>';
+  var g=o.pt&&PART._deco&&PART._deco[o.pt]?PART._deco[o.pt](bx,bw,h):'';
+  return {w:W0,h:h,pins:ps,ptxt:o.ptxt||{},
+   svg:legs(y,bx+2)+'<rect x="'+bx+'" y="0" width="'+bw+'" height="'+h+'" rx="3" fill="url(#'+c[0]+')" stroke="'+c[1]+'" stroke-width=".8"/>'+chips+g+'<g fill="#d4af37">'+y.map(function(yy){return '<circle cx="'+(bx+3)+'" cy="'+yy+'" r="1.7"/>'}).join('')+'</g>',
+   title:{x:bx+bw/2,y:h/2,w:bw-6,t:o.title||''}}};
+PART.rp=function(o){return {w:56,h:46,pins:{A:[0,10],B:[0,36]},ptxt:{A:'uma perna do resistor',B:'a outra perna do resistor'},
+  svg:'<path d="M1.5 10H40V12M1.5 36H40V34" '+LEG+' fill="none"/>'+resistor(40,23,90,o.val||'10k')}};
 PART.res=function(v){return null};
 
 /* resistor: desenhado em cima do fio */
@@ -103,31 +137,36 @@ function resistor(cx,cy,ang,val){
 
 /* ---------- roteamento ---------- */
 function esc(t){return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
-function pinLabel(n){n=ALIAS[n]||n;if(n==='3V3')return '3,3 V';if(n==='VIN')return '5 V';if(n==='GND')return 'terra';if(/^GPIO(\d+)/.test(n))return 'pino '+n.slice(4);if(n==='TX'||n==='RX')return n;return n}
+function pinLabel(n){n=ALIAS[n]||n;if(n==='3V3')return '3,3 V';if(n==='VIN'||n==='5V')return '5 V';if(n==='A0')return 'entrada A0';if(/^D\d$/.test(n))return 'pino '+n;if(n==='GND')return 'terra';if(/^GPIO(\d+)/.test(n))return 'pino '+n.slice(4);if(n==='TX'||n==='RX')return n;return n}
 
+function nameLines(p,T){var fs=8.4*T,mw=fs*0.56,words=String(p.name).split(' '),ls=[''];words.forEach(function(w){var cur=ls[ls.length-1];if((cur+' '+w).trim().length*mw>Math.max(p.w+24,90)&&cur)ls.push(w);else ls[ls.length-1]=(cur+' '+w).trim()});return {ls:ls,fs:fs,mw:mw}}
 function render(net,opt){
-  opt=opt||{};var ST=opt.step==null?null:opt.step;
+  opt=opt||{};var ST=opt.step==null?null:opt.step;useBoard(net.board);
   var parts=net.parts.map(function(p){var f=PART[p.t];if(!f)return null;var d=f(p);d.id=p.id;d.name=p.name||p.t;d.t=p.t;return d});
   if(parts.indexOf(null)>=0)return null;
   var byId={};parts.forEach(function(p){byId[p.id]=p});
   parts.forEach(function(p){p.ws=[];p.sig=[]});
-  net.wires.forEach(function(w){var q=w.to.split('.');var p=byId[q[0]];if(!p||!p.pins[q[1]])throw new Error('pino de peça inexistente: '+w.to);p.ws.push(w);
+  var PW=[],NW=[];net.wires.forEach(function(w){(w.f.indexOf('.')>0?PW:NW).push(w)});
+  PW.forEach(function(w){[w.f,w.to].forEach(function(r){var q=r.split('.');if(!byId[q[0]]||!byId[q[0]].pins[q[1]])throw new Error('pino de peça inexistente: '+r)})});
+  NW.forEach(function(w){var q=w.to.split('.');var p=byId[q[0]];if(!p||!p.pins[q[1]])throw new Error('pino de peça inexistente: '+w.to);p.ws.push(w);
     var pi=pinInfo(w.f);if(!pi)throw new Error('pino da placa inexistente: '+w.f);if(w.f!=='GND'&&w.f!=='3V3'&&w.f!=='VIN'&&w.f!=='5V')p.sig.push(pi)});
   parts.forEach(function(p){var l=0,r=0;p.sig.forEach(function(s){s.s==='L'?l++:r++});p.side=(l===0&&r===0)?'L':(r>l?'R':'L');
     var ys=p.sig.map(function(s){return PY0+s.i*PITCH});p.want=ys.length?ys.reduce(function(a,b){return a+b},0)/ys.length:BH/2});
+  PW.forEach(function(w){var a=byId[w.f.split('.')[0]],b=byId[w.to.split('.')[0]];if(a===b)return;if(!a.sig.length&&b.sig.length)a.side=b.side;else b.side=a.side});
+  PW.forEach(function(w){var a=byId[w.f.split('.')[0]],b=byId[w.to.split('.')[0]];if(a.side!==b.side)b.side=a.side});
   var cols={L:[],R:[]};parts.forEach(function(p){cols[p.side].push(p)});
   var PWL=0,PWR=0;cols.L.forEach(function(p){PWL=Math.max(PWL,p.w)});cols.R.forEach(function(p){PWR=Math.max(PWR,p.w)});
-  var BY=26,M=6;if(!net.wires.some(function(w){var pi=pinInfo(w.f);var q=w.to.split('.');var pp=byId[q[0]];return pi&&pp&&pi.s!==pp.side}))BY=14;
+  var BY=26,M=6;if(!NW.some(function(w){var pi=pinInfo(w.f);var q=w.to.split('.');var pp=byId[q[0]];return pi&&pp&&pi.s!==pp.side}))BY=14;
   // alturas
   var bottom=BY+BH;
   ['L','R'].forEach(function(s){var arr=cols[s].sort(function(a,b){return a.want-b.want});var prev=BY-4;
-    arr.forEach(function(p){var top=Math.max(BY+p.want-p.h/2,prev+24);p.y=top;prev=top+p.h;if(prev>bottom)bottom=prev});});
+    arr.forEach(function(p){var nl0=nameLines(p,1).ls.length,top=Math.max(BY+p.want-p.h/2,prev+22+nl0*10);p.y=top;prev=top+p.h;if(prev>bottom)bottom=prev});});
   // fios -> pinos da placa
   var wires=[];
-  net.wires.forEach(function(w){var q=w.to.split('.'),p=byId[q[0]];var ty=p.y+p.pins[q[1]][1];var pi=pinInfo(w.f,p.side,ty-BY);wires.push({w:w,p:p,pn:q[1],bp:pi,ty:ty,around:pi.s!==p.side})});
+  NW.forEach(function(w){var q=w.to.split('.'),p=byId[q[0]];var ty=p.y+p.pins[q[1]][1];var pi=pinInfo(w.f,p.side,ty-BY);wires.push({w:w,p:p,pn:q[1],bp:pi,ty:ty,around:pi.s!==p.side})});
   wires.forEach(function(x){x.idx=parts.indexOf(x.p)});var used={L:{},R:{}};wires.forEach(function(x){if(ST==null||x.idx<ST)used[x.bp.s][x.bp.i]=1});
   // lanes (por cima/baixo) para os fios que dão a volta
-  var lT=0,lB=0;wires.forEach(function(x){if(x.around){var top=x.bp.i<9;x.top=top;x.laneY=top?BY-8-(lT++)*6:bottom+8+(lB++)*6}});
+  var lT=0,lB=0;wires.forEach(function(x){if(x.around){var top=x.bp.i<NP/2;x.top=top;x.laneY=top?BY-8-(lT++)*6:bottom+8+(lB++)*6}});
   var bot2=bottom+(lB?8+lB*6:0);
   // segmentos verticais por lado
   var segs={L:[],R:[]};
@@ -137,10 +176,11 @@ function render(net,opt){
   var nCh={L:0,R:0};
   ['L','R'].forEach(function(s){var dn=segs[s].filter(function(g){return g.y2>=g.y1}).sort(function(a,b){return b.y2-a.y2}),up=segs[s].filter(function(g){return g.y2<g.y1}).sort(function(a,b){return a.y2-b.y2});
     var k=0;dn.concat(up).forEach(function(g){g.x['ch'+g.k]=k++});nCh[s]=k});
+  var ppw=[];PW.forEach(function(w){var a=w.f.split('.'),b=w.to.split('.'),pa=byId[a[0]],pb=byId[b[0]];var sd=pa.side;ppw.push({w:w,pa:pa,pb:pb,side:sd,ya:pa.y+pa.pins[a[1]][1],yb:pb.y+pb.pins[b[1]][1],k:nCh[sd]++,idx:Math.max(parts.indexOf(pa),parts.indexOf(pb))})});
   var STEP=6,GL=PWL||nCh.L?10+nCh.L*STEP+(PWL?44:6):0,GR=(PWR||nCh.R)?10+nCh.R*STEP+(PWR?44:6):0;
   var left0=M+PWL,BX=left0+GL,right0=BX+BW+GR,W=right0+PWR+M;
   var T=Math.max(1,W/330);
-  var H=bot2+24,out='';
+  var lb=0;parts.forEach(function(p){var nl=nameLines(p,T);lb=Math.max(lb,p.y+p.h+11*T+nl.ls.length*nl.fs*1.15+6)});var H=Math.max(bot2,lb)+24,out='';
   var wsvg='',lab='';
   wires.forEach(function(x){
     if(ST!=null&&x.idx>=ST)return;var wop=(ST!=null&&x.idx<ST-1)?.55:1;
@@ -156,12 +196,19 @@ function render(net,opt){
     if(pl){var a2=pts[pts.length-2],b2=pts[pts.length-1],mx=(a2[0]+b2[0])/2;
       lab+='<text x="'+mx.toFixed(1)+'" y="'+(x.w.res?ty+11*T:ty-4)+'" font-size="'+(7*T).toFixed(1)+'" font-weight="700" fill="#e4e7ec" text-anchor="middle" font-family="Arial,sans-serif" style="paint-order:stroke" stroke="#2a2f36" stroke-width="2">'+esc(pl)+'</text>'}
   });
+  ppw.forEach(function(x){if(ST!=null&&x.idx>=ST)return;var c=COL[x.w.c||'s'],tx=x.side==='L'?left0:right0,cx=x.side==='L'?BX-10-x.k*STEP:BX+BW+10+x.k*STEP;
+    var d='M'+tx+' '+x.ya+'L'+cx+' '+x.ya+'L'+cx+' '+x.yb+'L'+tx+' '+x.yb;
+    wsvg+='<g><path d="'+d+'" fill="none" stroke="'+c[1]+'" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+c[0]+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    if(x.w.res)wsvg+=resistor(cx,(x.ya+x.yb)/2,90,x.w.res);wsvg+='</g>'});
   var psvg='';
   parts.forEach(function(p,pi){var tx=p.side==='L'?left0:right0;var gh=(ST!=null&&pi>=ST);psvg+='<g opacity="'+(gh?.2:1)+'">';
     psvg+=p.side==='L'?'<g transform="translate('+left0+' '+p.y+') scale(-1 1)">'+p.svg+'</g>':'<g transform="translate('+right0+' '+p.y+')">'+p.svg+'</g>';
-    var cx=p.side==='L'?left0-p.w/2:right0+p.w/2,fs=8.4*T,mw=fs*0.56,words=String(p.name).split(' '),ls=[''];words.forEach(function(w){var cur=ls[ls.length-1];if((cur+' '+w).trim().length*mw>Math.max(p.w+24,90)&&cur)ls.push(w);else ls[ls.length-1]=(cur+' '+w).trim()});
+    var cx=p.side==='L'?left0-p.w/2:right0+p.w/2,nlx=nameLines(p,T),fs=nlx.fs,mw=nlx.mw,ls=nlx.ls;
     var half=Math.max.apply(null,ls.map(function(l){return l.length*mw/2}));cx=Math.min(Math.max(cx,half+4),W-half-4);
     ls.forEach(function(l,i){psvg+='<text x="'+cx.toFixed(1)+'" y="'+(p.y+p.h+11*T+i*fs*1.15).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" font-weight="700" fill="#f2f4f7" text-anchor="middle" font-family="Arial,sans-serif">'+esc(l)+'</text>'});
+    if(p.title&&p.title.t){var fs2=6.2*T,cw=fs2*0.58,mx=Math.max(4,Math.floor(p.title.w/cw)),tl=[''];String(p.title.t).split(' ').forEach(function(w){var c=tl[tl.length-1];if((c+' '+w).trim().length>mx&&c)tl.push(w);else tl[tl.length-1]=(c+' '+w).trim()});
+      var tcx=p.side==='L'?left0-p.title.x:right0+p.title.x,tcy=p.y+p.title.y-(tl.length-1)*fs2*.6;
+      tl.slice(0,4).forEach(function(l,i){psvg+='<text x="'+tcx.toFixed(1)+'" y="'+(tcy+i*fs2*1.2+fs2*.35).toFixed(1)+'" font-size="'+fs2.toFixed(1)+'" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" style="paint-order:stroke" stroke="#0b1b3a" stroke-width="1.6">'+esc(l)+'</text>'})}
     Object.keys(p.pins).forEach(function(k){var q=p.pins[k],t=(p.lab&&p.lab[k]!==undefined)?p.lab[k]:k;if(!t)return;
       var ax=p.side==='L'?left0-q[0]:right0+q[0];
       psvg+='<text x="'+(p.side==='L'?ax-3:ax+3)+'" y="'+(p.y+q[1]-3.4)+'" font-size="'+(6.4*T).toFixed(1)+'" font-weight="700" fill="#e4e7ec" text-anchor="'+(p.side==='L'?'end':'start')+'" font-family="Arial,sans-serif" style="paint-order:stroke" stroke="#2a2f36" stroke-width="1.8">'+esc(t)+'</text>'});psvg+='</g>';
@@ -174,14 +221,15 @@ function render(net,opt){
    '<rect width="'+W.toFixed(0)+'" height="'+TH.toFixed(0)+'" rx="14" fill="#2a2f36"/>'+
    '<g transform="translate('+BX+' '+BY+')">'+board(used2(used))+'</g>'+wsvg+psvg+lab+lsv+'</svg>';
 }
-function used2(u){var L=[],R=[];for(var i=0;i<19;i++){L[i]=!!u.L[i];R[i]=!!u.R[i]}return {L:L,R:R}}
+function used2(u){var L=[],R=[];for(var i=0;i<NP;i++){L[i]=!!u.L[i];R[i]=!!u.R[i]}return {L:L,R:R}}
 
 var CN={p:'vermelho',g:'preto',s:'amarelo',d:'azul',c:'laranja',o:'verde'};
-function steps(net){
+function steps(net){useBoard(net.board);
   var byId={};net.parts.forEach(function(p){byId[p.id]=p});var list=[];
   net.parts.forEach(function(p,k){
     var d=PART[p.t](p),li=net.wires.filter(function(w){return w.to.split('.')[0]===p.id}).map(function(w){
       var pk=w.to.split('.')[1],pt=(d.ptxt&&d.ptxt[pk])||(d.lab&&d.lab[pk])||pk;
+      if(w.f.indexOf('.')>0){var fq=w.f.split('.'),fp=byId[fq[0]];return '<li>Fio <b>'+CN[w.c||'s']+'</b>: '+esc(fp.name||fp.t)+' (<b>'+esc(fq[1])+'</b>)'+(w.res?', passando pelo <b>resistor de '+String(w.res).replace('k',' kΩ').replace(/^(\d+)$/,'$1 Ω')+'</b>,':'')+' → <b>'+esc(pt)+'</b></li>'}
       return '<li>Fio <b>'+CN[w.c||'s']+'</b>: '+(w.f==='GND'?'<b>terra</b>':'<b>'+esc(pinLabel(w.f))+'</b>')+' da placa'+(w.res?', passando pelo <b>resistor de '+String(w.res).replace('k',' kΩ').replace(/^(\d+)$/,'$1 Ω')+'</b>,':'')+' → <b>'+esc(pt)+'</b>'+(p.name?' ('+esc(p.name)+')':'')+'</li>'}).join('');
     list.push({t:'<b>Ligue: '+esc(p.name||p.t)+'</b><ul>'+li+'</ul>',fz:k+1,part:0})});
   return {list:list,skip:[],partial:false,n:list.length}}
