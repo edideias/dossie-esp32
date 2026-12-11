@@ -18,5 +18,21 @@ N[9]={parts:[{id:'sv',t:'servo',name:'Servo SG90'},{id:'pot',t:'pot',name:'Poten
  wires:[W('VIN','sv.VCC','p'),W('GND','sv.GND','g'),W('GPIO13','sv.SIG','s'),W('3V3','pot.P1','p'),W('GPIO34','pot.W','s'),W('GND','pot.P3','g'),W('VIN','cap.P','p'),W('GND','cap.N','g')]};
 N[14]={parts:[{id:'rl',t:'rele',name:'Módulo relé'},{id:'b',t:'btn',name:'Botão'}],
  wires:[W('VIN','rl.VCC','p'),W('GND','rl.GND','g'),W('GPIO26','rl.IN','s'),W('GPIO27','b.A','s'),W('GND','b.B','g')]};
+
+var FON=function(id,v){return {id:id,t:'mod',name:'Fonte de '+v+' V',pins:['5V','GND'],title:'Fonte '+v+' V',col:'red'}};
+N[82]={parts:[{id:'bz',t:'buz',name:'Buzzer ativo'}],wires:[W('GPIO27','bz.P','s'),W('GND','bz.N','g')]};
+N[83]={parts:[{id:'sv',t:'servo',name:'Servo SG90'}],wires:[W('VIN','sv.VCC','p'),W('GND','sv.GND','g'),W('GPIO18','sv.SIG','s')]};
+N[25]={parts:[{id:'sv',t:'servo',name:'Servo MG995'},FON('fo',5),{id:'b',t:'btn',name:'Botão servir agora'}],
+ wires:[W('GPIO13','sv.SIG','s'),W('fo.5V','sv.VCC','p'),W('fo.GND','sv.GND','g'),W('GND','fo.GND','g'),W('GPIO27','b.A','s'),W('GND','b.B','g')]};
+N[54]={parts:[{id:'s1',t:'servo',name:'Servo base (MG996R)'},{id:'s2',t:'servo',name:'Servo ombro (MG996R)'},{id:'s3',t:'servo',name:'Servo cotovelo (MG996R)'},{id:'s4',t:'servo',name:'Servo garra (SG90)'},FON('fo',5),{id:'cp',t:'cap',name:'Capacitor 1000 µF'}],
+ wires:[W('GPIO13','s1.SIG','s'),W('GPIO12','s2.SIG','s'),W('GPIO14','s3.SIG','s'),W('GPIO27','s4.SIG','s'),
+  W('fo.5V','s1.VCC','p'),W('fo.5V','s2.VCC','p'),W('fo.5V','s3.VCC','p'),W('fo.5V','s4.VCC','p'),
+  W('fo.GND','s1.GND','g'),W('fo.GND','s2.GND','g'),W('fo.GND','s3.GND','g'),W('fo.GND','s4.GND','g'),W('GND','fo.GND','g'),
+  W('fo.5V','cp.P','p'),W('fo.GND','cp.N','g')]};
+N[455]={parts:[{id:'vl',t:'mod',name:'VL53L0X',pins:['VIN','GND','SCL','SDA'],title:'VL53L0X',col:'purple'},{id:'ol',t:'oled',name:'Display OLED 0,96 pol'},{id:'b',t:'btn',name:'Botão'}],
+ wires:[W('GPIO21','vl.SDA','d'),W('GPIO22','vl.SCL','c'),W('3V3','vl.VIN','p'),W('GND','vl.GND','g'),
+  W('GPIO21','ol.SDA','d'),W('GPIO22','ol.SCL','c'),W('3V3','ol.VCC','p'),W('GND','ol.GND','g'),W('GPIO25','b.A','s'),W('GND','b.B','g')]};
+N[20]={parts:[{id:'fi',t:'mod',name:'Fita WS2812B',pins:['DIN','5V','GND'],title:'Fita WS2812B',col:'black'},FON('fo',5),{id:'cp',t:'cap',name:'Capacitor 1000 µF'}],
+ wires:[W('GPIO18','fi.DIN','s','330'),W('fo.5V','fi.5V','p'),W('fo.GND','fi.GND','g'),W('GND','fo.GND','g'),W('fo.5V','cp.P','p'),W('fo.GND','cp.N','g')]};
 window.NET=window.NET||{};for(var k in N)window.NET[k]=N[k];
 })();
