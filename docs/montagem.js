@@ -1,48 +1,69 @@
-/* Sugestão de montagem de cada projeto: gerada a partir das peças e do diagrama de ligação. */
+/* "Monte este projeto": três caminhos (você mesmo, definitivo, pronto), incrementos do projeto e atalho para a loja. */
 (function(){
 'use strict';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function kinds(net){var k={},n=0;(net&&net.parts||[]).forEach(function(p){n++;k[p.t]=(k[p.t]||0)+1;if(p.t==='mod'){var t=(p.name||'')+' '+(p.title||'');
-  if(/ws2812|fita/i.test(t))k.ws=1;if(/motor|ponte h|a4988|tb6612|l298|l9110|drv/i.test(t))k.motor=1;if(/mosfet/i.test(t))k.mosfet=1;if(/lora|gps|rfid|rc522|vs1053|ina3221|ads1115|mpu|bme|bmp|tcs|scd|as3935|radar|ultras|hc-sr04|pir/i.test(t))k.sensor=1;if(/bateria|fonte|pilha/i.test(t))k.bat=1}});
+  if(/ws2812|fita/i.test(t))k.ws=1;if(/motor|ponte h|a4988|tb6612|l298|l9110/i.test(t))k.motor=1;if(/mosfet/i.test(t))k.mosfet=1;if(/gps/i.test(t))k.gps=1;if(/rfid|rc522/i.test(t))k.rfid=1;if(/ultras|hc-sr04/i.test(t))k.us=1;if(/pir/i.test(t))k.pir=1;if(/lora/i.test(t))k.lora=1}});
   k._n=n;k._w=(net&&net.wires||[]).length;return k}
-function buildBlock(d,n){
+function I(t,w,b){return {t:t,w:w,b:b}}
+var BYPW={
+ casa:[I('Módulo relé de 2 canais','controla duas lâmpadas ou aparelhos (com segurança)','Módulo relé 2 canais'),I('Sensor de presença PIR','liga sozinho quando alguém chega','Sensor PIR HC-SR501'),I('Display OLED 0,96″','mostra o estado sem abrir o celular','Display OLED I2C 0,96″')],
+ telas:[I('Display colorido TFT 2,4″','mais espaço e cores para a informação','Display TFT 2,4″ SPI'),I('Botões grandes de arcade','mais bonito e fácil de apertar','Botão arcade 30 mm'),I('Cartão microSD','guarda imagens e dados','Módulo microSD + cartão')],
+ motores:[I('Sensor ultrassônico HC-SR04','o projeto enxerga obstáculos','Sensor HC-SR04'),I('Bateria 18650 dupla + suporte','mais força e autonomia','Suporte 2×18650 + baterias'),I('Encoder de roda','mede a distância percorrida','Encoder óptico de roda')],
+ sensores:[I('Display OLED 0,96″','lê o valor direto na caixinha','Display OLED I2C 0,96″'),I('Módulo microSD','registra as leituras ao longo do tempo','Módulo microSD + cartão'),I('Segundo sensor igual','compare dois pontos','Sensor igual ao do projeto')],
+ audio:[I('Alto-falante 3 W + amplificador MAX98357A','som forte e limpo','Amplificador MAX98357A + alto-falante 3 W'),I('Microfone digital INMP441','ouve o ambiente','Microfone I2S INMP441'),I('Fita de LED endereçável','luzes que dançam com o som','Fita WS2812B')],
+ wifi:[I('Display OLED 0,96″','mostra o endereço IP e o estado','Display OLED I2C 0,96″'),I('Bateria 18650 + carregador TP4056','funciona sem tomada','Módulo TP4056 + bateria 18650'),I('Caixa impressa em 3D','acabamento de produto','Caixa para ESP32')],
+ energia:[I('Medidor INA219','mede tensão e corrente com precisão','Módulo INA219'),I('Painel solar 6 V + carregador TP4056','carrega sozinho no sol','Painel solar 6 V + TP4056'),I('Display OLED 0,96″','mostra os números','Display OLED I2C 0,96″')],
+ protocolos:[I('Analisador lógico de 8 canais','enxerga o que passa nos fios','Analisador lógico USB 8 canais'),I('Display OLED 0,96″','mostra o resultado no próprio aparelho','Display OLED I2C 0,96″'),I('Adaptador USB-serial','conversa com outros aparelhos','Adaptador USB-serial 3,3 V')],
+ rfid:[I('Chaveiros e cartões extras','mais pessoas cadastradas','Chaveiros RFID 13,56 MHz (pacote)'),I('Fechadura solenoide 12 V + relé','abre uma porta ou gaveta de verdade','Fechadura solenoide 12 V + relé'),I('Buzzer e LED de resposta','feedback na hora de aproximar o cartão','Buzzer + LED verde/vermelho')],
+ agro:[I('Sensor de umidade do solo capacitivo','não enferruja como o comum','Sensor de solo capacitivo'),I('Mini bomba d’água 5 V + relé','rega sozinha','Mini bomba 5 V + módulo relé'),I('Caixa estanque IP65','aguenta chuva e poeira','Caixa estanque IP65')],
+ criativ:[I('Fita de LED WS2812B','mais cor e efeitos','Fita WS2812B 1 m'),I('Painel de LED 8×8','desenhos e animações','Matriz WS2812 8×8'),I('Caixa de acrílico cortado a laser','acabamento de vitrine','Caixa de acrílico')],
+ ble:[I('Display OLED 0,96″','mostra o que o celular enviou','Display OLED I2C 0,96″'),I('Bateria 18650 + carregador TP4056','leve para qualquer lugar','Módulo TP4056 + bateria 18650'),I('Caixa impressa em 3D','vira um chaveiro ou crachá','Caixa para ESP32')],
+ gps:[I('Display OLED 0,96″','mostra posição e velocidade','Display OLED I2C 0,96″'),I('Módulo microSD','grava o percurso','Módulo microSD + cartão'),I('Antena GPS externa ativa','pega sinal dentro do carro','Antena GPS ativa')],
+ camera:[I('Cartão microSD de 32 GB','guarda fotos e vídeos','Cartão microSD 32 GB'),I('Lente grande-angular','vê mais da cena','Lente OV2640 grande-angular'),I('Iluminação LED branca','imagens boas à noite','Módulo LED branco 5 V')],
+ ia:[I('Microfone digital INMP441','ouvido para a IA','Microfone I2S INMP441'),I('Câmera OV2640','olhos para a IA','Módulo câmera OV2640'),I('Display OLED 0,96″','mostra o resultado','Display OLED I2C 0,96″')],
+ robotica:[I('Servo extra SG90','mais um movimento','Servo SG90'),I('Sensor ultrassônico HC-SR04','evita bater nas coisas','Sensor HC-SR04'),I('Bateria 18650 dupla + suporte','autonomia para rodar solto','Suporte 2×18650 + baterias')],
+ seguranca:[I('Sirene 12 V + relé','alarme de verdade','Sirene 12 V + módulo relé'),I('Sensor magnético de porta','avisa quando abre','Sensor reed/magnético'),I('Bateria reserva + TP4056','funciona na falta de energia','Módulo TP4056 + bateria 18650')],
+ saude:[I('Display colorido TFT 2,4″','números grandes e fáceis de ler','Display TFT 2,4″ SPI'),I('Buzzer','aviso sonoro','Buzzer ativo 5 V'),I('Bateria 18650 + TP4056','uso portátil','Módulo TP4056 + bateria 18650')],
+ instrum:[I('Conversor ADS1115 16 bits','leituras bem mais precisas','Módulo ADS1115'),I('Display OLED 0,96″','mostra o valor','Display OLED I2C 0,96″'),I('Módulo microSD','guarda as medições','Módulo microSD + cartão')],
+ industria:[I('Fonte 24 V → 5 V (conversor)','liga direto no painel da máquina','Conversor DC-DC 24 V → 5 V'),I('Bornes industriais','conexão firme sem solda','Kit de bornes de parafuso'),I('Caixa para trilho DIN','acabamento profissional','Caixa para trilho DIN')],
+ jogos:[I('Botões grandes de arcade','sensação de fliperama','Botão arcade 30 mm'),I('Buzzer passivo','sons e músicas','Buzzer passivo'),I('Fita de LED WS2812B','efeitos de vitória','Fita WS2812B 1 m')]
+};
+function incs(d,k){
+  var o=[];
+  if(k.dht22)o.push(I('BME280 no lugar do DHT22','mede também a pressão do ar','Sensor BME280'));
+  if(k.servo)o.push(I('Segundo servo / suporte pan-tilt','movimento em dois eixos','Suporte pan-tilt + 2 servos SG90'));
+  if(k.led&&!k.ws)o.push(I('Fita de LED endereçável','cores e efeitos no lugar do LED simples','Fita WS2812B 1 m'));
+  if(k.oled)o.push(I('Display maior (TFT 2,4″)','mais informação na tela','Display TFT 2,4″ SPI'));
+  if(k.buz)o.push(I('Alto-falante + amplificador','som mais bonito que o buzzer','Amplificador MAX98357A + alto-falante 3 W'));
+  (BYPW[d.pw]||BYPW.jogos).forEach(function(x){o.push(x)});
+  o.push(I('Bateria 18650 + carregador TP4056','funciona sem cabo','Módulo TP4056 + bateria 18650'));
+  var seen={},r=[];o.forEach(function(x){if(!seen[x.b]&&r.length<5){seen[x.b]=1;r.push(x)}});return r}
+function kit(d,np){
+  var m=((d&&d.mat)||[]).map(function(x){return x.i+(x.q&&x.q!=='1'?' ×'+x.q:'')});
+  if(np){var s=m.join(' ').toLowerCase();if(s.indexOf('protoboard')<0)m.push('Protoboard 830 pontos');if(s.indexOf('jumper')<0)m.push('Jumpers macho-macho e macho-fêmea')}
+  return m}
+function block(d,n){
   var net=window.NET&&window.NET[n],k=kinds(net),np=k._n||0;
   var id=(net&&net.board==='d1')?'Wemos D1 Mini':(net&&net.board==='s3')?'ESP32-S3':(net&&net.board==='c3')?'ESP32-C3':(net&&net.board==='cam')?'ESP32-CAM':'ESP32';
-  var h='<div class="sh"><h3>Sugestão de montagem</h3></div><div class="card mtg">';
-  if(!np){
-    h+='<p>Este projeto não tem fios para montar. Basta o <b>'+id+'</b> ligado ao cabo USB (ou a uma fonte de 5 V).</p>';
-    h+='<p><b>Para ficar pronto:</b> coloque a placa numa caixinha com abertura para o cabo USB.</p>';
-  }else{
-    h+='<p><b>1. Teste primeiro na protoboard.</b> Monte as '+np+' peças com '+(k._w||'alguns')+' fios curtos, siga o diagrama acima e confira cada cor. Só depois passe para a versão definitiva.</p>';
-    var def=np<=3?'uma placa perfurada pequena (5×7 cm)':'uma placa perfurada de 7×9 cm';
-    h+='<p><b>2. Versão definitiva.</b> Solde '+def+' com barras de pinos fêmea, para encaixar e tirar o '+id+' sem dessoldar. Use bornes de parafuso nas peças que ficam longe (sensores, motores, fita).</p>';
-    h+='<p><b>3. Caixinha.</b> Coloque tudo em uma caixa de projeto (ou impressa em 3D) com furos para o cabo USB, os botões, o display e os LEDs.</p>';
-    var av=[];
-    if(k.rele||k.mosfet||k.motor)av.push('Peças de maior potência (motor, relé, fita grande) usam <b>fonte própria</b>, com o GND ligado ao da placa. Nunca alimente motor pelo pino 3V3 do chip.');
-    if(k.rele)av.push('O relé só deve ligar a tomada com a montagem pronta, dentro de caixa fechada e de preferência com ajuda de quem entende de instalação elétrica.');
-    if(k.ws)av.push('Fita de LED: ponha um capacitor de 1000 µF na fonte e um resistor de 330 Ω no fio de dados.');
-    if(k.oled)av.push('O display OLED e outros módulos I²C podem dividir os mesmos dois fios (SDA e SCL).');
-    if(av.length)h+='<p><b>Cuidados:</b></p><ul class="mtl">'+av.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
-  }
-  /* incrementos */
-  var inc=[];
-  if(k.led)inc.push('Troque o LED simples por uma <b>fita de LED endereçável (WS2812)</b> e ganhe efeitos de cor.');
-  if(k.btn)inc.push('Use <b>botões grandes de arcade</b>: ficam mais bonitos e mais fáceis de apertar.');
-  if(k.buz)inc.push('Ligue um <b>alto-falante pequeno com amplificador</b> no lugar do buzzer para um som mais bonito.');
-  if(k.oled)inc.push('Suba para um <b>display maior</b> (TFT colorido 2,4″) para mostrar mais informação.');
-  if(k.servo)inc.push('Adicione um <b>segundo servo</b> (suporte pan-tilt) para o projeto se mexer em dois eixos.');
-  if(k.dht22)inc.push('Troque o DHT22 por um <b>BME280</b>: mede temperatura, umidade e ainda a pressão do ar.');
-  if(k.sensor&&inc.length<4)inc.push('Coloque um <b>segundo sensor igual</b> em outro ponto e compare as leituras.');
-  inc.push('Alimente com <b>bateria 18650 + módulo carregador TP4056</b> e use sem cabo.');
-  inc.push('Adicione <b>conector de parafuso e interruptor</b> para ligar e desligar sem mexer nos fios.');
-  inc=inc.slice(0,5);
-  h+='<p><b>Para incrementar:</b></p><ul class="mtl">'+inc.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
-  /* compras */
-  h+='<p class="hint" style="margin:10px 0 0">As peças necessárias estão na lista "Peças que você precisa", logo acima.</p>';
-  h+='<div class="mtc"><button class="btn" data-mgo="1">Ver peças e caixinhas na loja</button></div>';
-  h+='<p class="hint" style="margin:8px 0 0">Prefere não montar? Na loja tem caixinhas prontas, montadas e testadas.</p></div>';
+  var basic=kit(d,np),inc=incs(d,k);
+  var def=['Placa perfurada '+(np<=3?'5×7 cm':'7×9 cm'),'Barras de pinos fêmea (para o '+id+' sair sem dessoldar)','Bornes de parafuso','Caixa de projeto ou impressa em 3D','Fonte 5 V ou bateria 18650 + TP4056'];
+  var h='<div class="sh"><h3>Monte este projeto</h3></div><div class="mtg" id="mtg'+n+'">';
+  h+='<div class="card mt1"><b>1 · Monte você mesmo</b><p>Teste primeiro na protoboard, seguindo o diagrama de "Como ligar".</p><ul class="mtl">'+basic.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  h+='<div class="card mt1"><b>2 · Deixe definitivo</b><p>Depois de testado, solde numa placa perfurada e feche numa caixinha.</p><ul class="mtl">'+def.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  if(k.rele||k.mosfet||k.motor)h+='<div class="card mt1 mtw"><b>Atenção</b><p>Motor, relé e peças de mais força usam <b>fonte própria</b>, com o GND ligado ao da placa. '+(k.rele?'O relé só deve ligar a tomada com tudo pronto, dentro de caixa fechada e com ajuda de quem entende de instalação elétrica.':'')+'</p></div>';
+  h+='<div class="card mt1"><b>3 · Incremente</b><p>Marque o que você quer somar a este projeto:</p>'+inc.map(function(x,i){return '<label class="mti"><input type="checkbox" data-mi="'+esc(x.b)+'"><span><b>'+esc(x.t)+'</b><small>'+esc(x.w)+'</small></span></label>'}).join('')+'</div>';
+  h+='<div class="card mt1"><b>4 · Ou receba pronto</b><p>Na loja tem caixinhas montadas e testadas, é só ligar.</p></div>';
+  h+='<button class="btn" data-mlist="'+n+'">Levar minha lista para a loja</button><p class="hint" style="margin:8px 0 0">Copia a lista (peças do projeto + o que você marcou em "Incremente") e abre a loja.</p></div>';
   return h}
-window.MONTAGEM=function(d,n){try{return buildBlock(d,n)}catch(e){return ''}};
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mgo]');if(b&&window.APP&&window.APP.go){e.preventDefault();window.APP.go({t:'loja'})}});
-var st=document.createElement('style');st.textContent='.mtg b{display:inline !important}.mtg p{margin:8px 0}.mtg .mtl{margin:4px 0 8px 18px;padding:0}.mtg .mtl li{margin:4px 0}.mtg .mtc{margin-top:10px}';document.head.appendChild(st);
+window.MONTAGEM=function(d,n){try{return block(d,n)}catch(e){return ''}};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mlist]');if(!b)return;e.preventDefault();
+  var n=+b.getAttribute('data-mlist'),d=window.PDATA&&window.PDATA[n],net=window.NET&&window.NET[n],k=kinds(net),np=k._n||0;
+  var L=['Projeto '+n+(d?' - '+d.t:''),'','Peças do projeto:'].concat(kit(d,np).map(function(x){return '- '+x}));
+  var root=b.closest('.mtg'),sel=[];root&&root.querySelectorAll('input[data-mi]:checked').forEach(function(i){sel.push(i.getAttribute('data-mi'))});
+  if(sel.length){L.push('','Incrementos:');sel.forEach(function(x){L.push('- '+x)})}
+  var txt=L.join('\n');try{localStorage.setItem('dossie.loja.lista',txt)}catch(_){}
+  var done=function(){try{window.APP.go({t:'loja'})}catch(_){}};
+  try{navigator.clipboard.writeText(txt).then(function(){alert('Lista copiada! Cole na conversa ou no pedido da loja.');done()},function(){done()})}catch(_){done()}});
+var st=document.createElement('style');st.textContent='.mtg .card{margin:10px 0}.mtg .card>b{display:block;font-size:1.05em}.mtg .card p{margin:6px 0}.mtg b{display:inline}.mtg .card>b{display:block}.mtg .mtl{margin:6px 0 2px 18px;padding:0}.mtg .mtl li{margin:3px 0}.mtg .mtw{border:1px solid #F59E0B;background:rgba(245,158,11,.08)}.mtg .mti{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.mtg .mti input{width:22px;height:22px;margin-top:2px;flex:none}.mtg .mti span b{display:block}.mtg .mti small{display:block;opacity:.7}';document.head.appendChild(st);
 })();

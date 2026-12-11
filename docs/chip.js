@@ -330,6 +330,7 @@ R.p=function(r){
     var intro=plain((d.intro||'')+sec(by,'intro'));
     var h=(window.ART?'<figure class="cvf">'+(function(){try{return window.ART.cover(d,n)}catch(e){return ''}})()+'</figure>':'')+'<div class="ph2" style="--c:'+pw.c+'"><span class="pn">Projeto '+n+'</span><h1>'+esc(d.t)+'</h1><div class="pm"><span>'+esc(A.LV[d.ng]||'')+'</span><span>'+esc(d.tempo)+'</span><span>'+pw.n+'</span></div><button class="star2" id="fv" aria-label="Favorito">'+(has(S.fav,n)?'★':'☆')+'</button></div>';
     h+='<div class="card hl fim"><b>O que você terá no final</b><p>'+esc(firstSent(intro,260))+'</p></div>';
+    try{if(window.MONTAGEM)h+=window.MONTAGEM(d,n)}catch(e){}
     try{var wy=window.WHY&&window.WHY[n];if(wy&&p&&p.tier==='P')h+='<div class="card why"><b>Por que é interessante</b><p>'+esc(wy[0])+'</p><p class="wu"><span>Você usa em</span> '+esc(wy[1])+'</p></div>'}catch(e){}
     h+=(window.ART?(function(){try{return window.ART.strip(d,S.mat[n]||[])}catch(e){return ''}})():'');
     h+='<button class="btn" id="bn">'+(isd?'Refazer o passo a passo':'Começar o passo a passo')+'</button>';
@@ -338,7 +339,6 @@ R.p=function(r){
     var ms=S.mat[n]||(S.mat[n]=[]);
     if(d.mat.length)h+='<div class="sh"><h3>Peças que você precisa</h3></div><p class="hint">Marque o que você já tem.</p><div class="parts">'+d.mat.map(function(m,i){var on=has(ms,i);return '<label class="part'+(on?' have':'')+'"><span class="pi2">'+partIc(m.i)+'</span><span class="pt"><b>'+esc(m.i)+'</b>'+(m.q?'<small>Quantidade: '+esc(m.q)+'</small>':'')+'</span><input type="checkbox" data-m="'+i+'"'+(on?' checked':'')+'></label>'}).join('')+'</div>';
     if(sec(by,'lig')){var dg='';try{dg=(window.FZ&&window.NET&&NET[d.n])?FZ.render(NET[d.n]):(window.ART?window.ART.diagram(d):'')}catch(e){try{dg=window.ART?window.ART.diagram(d):''}catch(e2){}}h+='<div class="sh"><h3>Como ligar</h3></div>'+(dg?'<figure class="fig dgf">'+dg+'</figure>':'')+'<div class="rich">'+sec(by,'lig')+'</div>'}
-    try{if(window.MONTAGEM)h+=window.MONTAGEM(d,n)}catch(e){}
     var tmp=document.createElement('div');tmp.innerHTML=sec(by,'mont');var steps=$$('ol>li',tmp).map(function(li){return li.innerHTML});if(!steps.length)steps=$$('p,li',tmp).map(function(e){return e.innerHTML});
     var st=S.step[n]||(S.step[n]=[]);
     if(steps.length)h+='<div class="sh"><h3>Passo a passo</h3></div><div class="steps2">'+steps.map(function(s,i){return '<div class="s2"><span class="sn">'+(i+1)+'</span><div class="rich">'+s+'</div></div>'}).join('')+'</div>';
