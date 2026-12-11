@@ -118,13 +118,14 @@ function block(d,n){
   h+='<button class="btn" data-mlist="'+n+'">Levar minha lista para a loja</button><p class="hint" style="margin:8px 0 0">Copia a lista, põe no carrinho as peças que já estão à venda e abre a loja.</p></div>';
   return h}
 window.MONTAGEM=function(d,n){try{return block(d,n)}catch(e){return ''}};
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mlist]');if(!b)return;e.preventDefault();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mlist]');if(!b)return;e.preventDefault();if(b.getAttribute('data-busy'))return;b.setAttribute('data-busy','1');b.disabled=true;var txt0=b.textContent;b.textContent='Levando para a loja…';b.style.opacity='.7';
+  var rel=function(){b.removeAttribute('data-busy');b.disabled=false;b.textContent=txt0;b.style.opacity=''};setTimeout(rel,8000);
   var n=+b.getAttribute('data-mlist'),d=window.PDATA&&window.PDATA[n],net=window.NET&&window.NET[n],k=kinds(net),np=k._n||0;
   var L=['Projeto '+n+(d?' - '+d.t:''),'','Peças do projeto:'].concat(kit(d,np).map(function(x){return '- '+x}));
   var root=b.closest('.mtg'),sel=[];root&&root.querySelectorAll('input[data-mi]:checked').forEach(function(i){sel.push(i.getAttribute('data-mi'))});
   if(sel.length){L.push('','Incrementos:');sel.forEach(function(x){L.push('- '+x)})}
   var txt=L.join('\n');try{localStorage.setItem('dossie.loja.lista',txt)}catch(_){}
-  var done=function(){var names=kit(d,np).concat(sel);var go=function(){try{window.APP.go({t:'loja'})}catch(_){}};try{window.LOJA_ADD(names).then(function(c){try{var e=document.getElementById('toast');if(e){e.textContent=c?c+' peça(s) já no seu carrinho':'Nenhuma peça com preço na loja ainda — lista copiada';e.hidden=false}}catch(_){}go()})}catch(_){go()}};
+  var done=function(){var names=kit(d,np).concat(sel);var go=function(){try{window.APP.go({t:'loja'})}catch(_){}};try{Promise.race([window.LOJA_ADD(names),new Promise(function(r){setTimeout(function(){r(0)},6000)})]).then(function(c){try{var e=document.getElementById('toast');if(e){e.textContent=c?c+' peça(s) no seu carrinho (clicar de novo não duplica)':'Nenhuma peça com preço na loja ainda — lista copiada';e.hidden=false}}catch(_){}rel();go()})}catch(_){rel();go()}};
   try{navigator.clipboard.writeText(txt).then(function(){done()},function(){done()})}catch(_){done()}});
 var st=document.createElement('style');st.textContent='.mtg .card{margin:10px 0}.mtg .card>b{display:block;font-size:1.05em}.mtg .card p{margin:6px 0}.mtg b{display:inline}.mtg .card>b{display:block}.mtg .mtl{margin:6px 0 2px 18px;padding:0}.mtg .mtl li{margin:3px 0}.mtg .mtw{border:1px solid #F59E0B;background:rgba(245,158,11,.08)}.mtg .mti{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}.mtg .mti input{width:22px;height:22px;margin-top:2px;flex:none}.mtg .mti span b{display:block}.mtg .mti small{display:block;opacity:.7}';document.head.appendChild(st);
 })();

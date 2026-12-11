@@ -23,7 +23,7 @@ function cartN(){var n=0;for(var k in CART)n+=CART[k];return n}
 var CAT={cat:'todos',q:''};var DATA={cfg:cache('cfg')||{},pr:cache('prod')||[]};
 function load(){return Promise.all([api('/rest/v1/loja_config?select=*&id=eq.1'),api('/rest/v1/loja_produtos?select=*&ativo=eq.true&order=ordem')]).then(function(r){DATA.cfg=r[0][0]||DATA.cfg;DATA.pr=r[1];cache('cfg',DATA.cfg);cache('prod',DATA.pr);return true}).catch(function(){return false})}
 function nrm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
-window.LOJA_ADD=function(names){return load().then(function(){var n=0,seen={};names.forEach(function(nm){var q=nrm(nm);if(!q)return;var m=DATA.pr.filter(function(p){var r=nrm(p.nome);return p.preco>0&&r&&(r===q||r.indexOf(q)>=0||q.indexOf(r)>=0)})[0];if(m&&!seen[m.id]){seen[m.id]=1;CART[m.id]=(CART[m.id]||0)+1;n++}});saveCart();return n}).catch(function(){return 0})};
+window.LOJA_ADD=function(names){return load().then(function(){var n=0,seen={};names.forEach(function(nm){var q=nrm(nm);if(!q)return;var m=DATA.pr.filter(function(p){var r=nrm(p.nome);return p.preco>0&&r&&(r===q||r.indexOf(q)>=0||q.indexOf(r)>=0)})[0];if(m&&!seen[m.id]){seen[m.id]=1;CART[m.id]=Math.max(CART[m.id]||0,1);n++}});saveCart();return n}).catch(function(){return 0})};
 function prod(id){return DATA.pr.filter(function(p){return p.id===id})[0]}
 function totals(ent){var sub=0;for(var k in CART){var p=prod(k);if(p)sub+=p.preco*CART[k]}var c=DATA.cfg,fr=0;if(ent!=='retirada'&&sub>0)fr=(c.frete_gratis_acima>0&&sub>=c.frete_gratis_acima)?0:Number(c.frete_fixo||0);return{sub:sub,fr:fr,tot:sub+fr}}
 function norm(t){return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
