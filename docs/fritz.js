@@ -13,6 +13,7 @@ var ALIAS={'TX0':'TX','RX0':'RX','TXD':'TX','RXD':'RX','5V':'VIN','V5':'VIN','VP
 LEFT[2]='GPIO36';LEFT[3]='GPIO39';
 var BOARDS={
  esp32:{BW:100,BH:190,PADL:5,PADR:95,PY0:12,n:19,LEFT:LEFT.slice(),RIGHT:RIGHT.slice(),SILKL:SILKL.slice(),SILKR:SILKR.slice(),ALIAS:ALIAS,gnd:[{s:'L',i:13},{s:'R',i:0},{s:'R',i:6}]},
+ cam:{BW:92,BH:134,PADL:5,PADR:87,PY0:52,n:8,LEFT:['5V','GND','GPIO12','GPIO13','GPIO15','GPIO14','GPIO2','GPIO4'],RIGHT:['3V3','GPIO16','GPIO0','GND','VCC','U0R','U0T','GND'],SILKL:['5V','GND','IO12','IO13','IO15','IO14','IO2','IO4'],SILKR:['3V3','IO16','IO0','GND','VCC','U0R','U0T','GND'],ALIAS:{'VIN':'5V','V5':'5V','RX':'U0R','TX':'U0T','RXD':'U0R','TXD':'U0T','U0RXD':'U0R','U0TXD':'U0T'},gnd:[{s:'L',i:1},{s:'R',i:3},{s:'R',i:7}]},
  d1:{BW:92,BH:128,PADL:5,PADR:87,PY0:44,n:8,LEFT:['RST','A0','D0','D5','D6','D7','D8','3V3'],RIGHT:['TX','RX','D1','D2','D3','D4','GND','5V'],SILKL:['RST','A0','D0','D5','D6','D7','D8','3V3'],SILKR:['TX','RX','D1','D2','D3','D4','G','5V'],ALIAS:{'VIN':'5V','V5':'5V','TXD':'TX','RXD':'RX'},gnd:[{s:'R',i:6}]}
 };
 var CUR=BOARDS.esp32;
@@ -52,6 +53,7 @@ function G(){return '<defs>'+
 /* ---------- placa ---------- */
 function board(used){
   if(CUR===BOARDS.d1)return boardD1(used);
+  if(CUR===BOARDS.cam)return boardCam(used);
   var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="5" fill="url(#fzPcbK)"/></g>';
   // antena
   s+='<rect x="28" y="4" width="44" height="26" rx="2" fill="#0d0f11"/><path d="M32 10h36M32 10v6h28v6h-22v5" fill="none" stroke="#c9a227" stroke-width="1.6" opacity=".85"/>';
@@ -74,6 +76,17 @@ function board(used){
     s+='<text x="'+(PADL+7)+'" y="'+(y+2.2)+'" font-size="5.6" fill="'+(uL?'#fff':'#9aa3ab')+'" font-weight="'+(uL?700:500)+'" font-family="Arial,sans-serif">'+SILKL[i]+'</text>';
     s+='<text x="'+(PADR-7)+'" y="'+(y+2.2)+'" font-size="5.6" text-anchor="end" fill="'+(uR?'#fff':'#9aa3ab')+'" font-weight="'+(uR?700:500)+'" font-family="Arial,sans-serif">'+SILKR[i]+'</text>';
   }
+  return s}
+function boardCam(used){
+  var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="4" fill="url(#fzPcbB)"/></g>';
+  s+='<rect x="26" y="5" width="40" height="30" rx="2" fill="#1b1d20" stroke="#3a3f44" stroke-width=".7"/><circle cx="46" cy="20" r="10" fill="#0b0c0d" stroke="#8d9399" stroke-width="1.4"/><circle cx="46" cy="20" r="5.2" fill="#243447"/><circle cx="43.6" cy="17.6" r="1.6" fill="#6f8fb3" opacity=".8"/>';
+  s+='<rect x="30" y="38" width="32" height="9" rx="1" fill="#c9a227" opacity=".85"/>';
+  s+='<rect x="24" y="52" width="44" height="34" rx="2" fill="url(#fzSil)" stroke="#7d8389" stroke-width=".6"/><text x="46" y="73" font-size="5.2" font-weight="700" text-anchor="middle" fill="#6d7378" font-family="Arial,sans-serif">ESP32-S</text>';
+  s+='<rect x="30" y="92" width="32" height="16" rx="1.5" fill="#0b0c0d" stroke="#3a3f44" stroke-width=".6"/><rect x="26" y="112" width="40" height="18" rx="2" fill="#2a2e33"/><path d="M30 118h32M30 124h32" stroke="#8d9399" stroke-width=".6"/><text x="46" y="108" font-size="3.6" text-anchor="middle" fill="#9aa1a8" font-family="Arial,sans-serif">microSD</text>';
+  for(var i=0;i<NP;i++){var y=PY0+i*PITCH,uL=used.L[i],uR=used.R[i];
+    s+=pad(PADL,y,uL)+pad(PADR,y,uR);
+    s+='<text x="'+(PADL+7)+'" y="'+(y+2.2)+'" font-size="5.8" fill="'+(uL?'#fff':'#c3d3f0')+'" font-weight="'+(uL?700:500)+'" font-family="Arial,sans-serif">'+SILKL[i]+'</text>';
+    s+='<text x="'+(PADR-7)+'" y="'+(y+2.2)+'" font-size="5.8" text-anchor="end" fill="'+(uR?'#fff':'#c3d3f0')+'" font-weight="'+(uR?700:500)+'" font-family="Arial,sans-serif">'+SILKR[i]+'</text>'}
   return s}
 function boardD1(used){
   var s='<g filter="url(#fzSh)"><rect x="0" y="0" width="'+BW+'" height="'+BH+'" rx="4" fill="url(#fzPcbB)"/></g>';
