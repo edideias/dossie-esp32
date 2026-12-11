@@ -94,12 +94,12 @@ function guide(r){
     var tmp=document.createElement('div');tmp.innerHTML=sec('mont');
     var steps=[].map.call(tmp.querySelectorAll('ol>li'),function(li){return li.innerHTML});
     if(!steps.length)steps=[].map.call(tmp.querySelectorAll('p,li'),function(e){return e.innerHTML});
-    var SC=window.SCHEMES&&SCHEMES.scenes[n];if(SC)steps=SC.steps.map(function(x){return x.t});
+    var FZN=(window.FZ&&window.NET&&NET[n])?NET[n]:null;var SC=(!FZN&&window.SCHEMES)?SCHEMES.scenes[n]:null;if(SC)steps=SC.steps.map(function(x){return x.t});
     var prepDone=false;try{prepDone=localStorage.getItem('bancada.prep')==='1'}catch(e){}
     var pages=[];
     if(!prepDone)pages.push({k:'prep'});
     pages.push({k:'mat'});
-    var AS=null;try{if(!SC&&window.SCHEMES&&SCHEMES.autoSteps)AS=SCHEMES.autoSteps(d)}catch(e){}
+    var AS=null;try{if(FZN)AS=FZ.steps(FZN);else if(!SC&&window.SCHEMES&&SCHEMES.autoSteps)AS=SCHEMES.autoSteps(d)}catch(e){}
     if(AS)AS.list.forEach(function(x,j){pages.push({k:'st',i:100+j,aw:j,h:x.t})});
     steps.forEach(function(s,i){pages.push({k:'st',i:i,h:s})});
     if(!steps.length&&d.svg)pages.push({k:'lig'});
@@ -121,7 +121,7 @@ function guide(r){
       }
       else if(pg.k==='st'){
         var st=S.step[n]||(S.step[n]=[]),used=pg.aw!==undefined?[]:usedParts(pg.h,d.mat);
-        if(pg.aw!==undefined){var X=AS.list[pg.aw];h+='<div class="gds">Ligação '+(pg.aw+1)+' de '+AS.n+(X.part?' · placa '+X.part:'')+'</div><div class="gdx">'+X.t+'</div><figure class="fig gds2">'+SCHEMES.render(X.sc,X.k)+'</figure>';
+        if(pg.aw!==undefined){var X=AS.list[pg.aw];h+='<div class="gds">Ligação '+(pg.aw+1)+' de '+AS.n+(X.part?' · placa '+X.part:'')+'</div><div class="gdx">'+X.t+'</div><figure class="fig gds2">'+(X.fz!=null?FZ.render(FZN,{step:X.fz}):SCHEMES.render(X.sc,X.k))+'</figure>';
           if(pg.aw===AS.n-1){h+='<p class="autoc">Pronto: todos os fios do desenho estão ligados. Confira com o desenho completo acima.</p>'+(AS.skip.length?'<div class="card hl"><b>Também ligue (não aparece no desenho)</b><ul>'+AS.skip.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>':'')+(AS.partial?'<p class="autoc">Fonte, bateria e carga (relé, motor, lâmpada) estão descritas na tabela de ligações do projeto.</p>':'')}}
         else{h+='<div class="gds">Passo '+(pg.i+1)+' de '+steps.length+'</div><div class="gdx">'+friendly(pg.h)+'</div>'}
         if(SC)h+='<figure class="fig gds2">'+SCHEMES.render(SC,pg.i)+'</figure>';

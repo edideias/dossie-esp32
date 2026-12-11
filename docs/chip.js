@@ -337,7 +337,7 @@ R.p=function(r){
     if(d.svg)h+='<div class="sh"><h3>Como funciona</h3></div><figure class="fig">'+d.svg+'</figure>';
     var ms=S.mat[n]||(S.mat[n]=[]);
     if(d.mat.length)h+='<div class="sh"><h3>Peças que você precisa</h3></div><p class="hint">Marque o que você já tem.</p><div class="parts">'+d.mat.map(function(m,i){var on=has(ms,i);return '<label class="part'+(on?' have':'')+'"><span class="pi2">'+partIc(m.i)+'</span><span class="pt"><b>'+esc(m.i)+'</b>'+(m.q?'<small>Quantidade: '+esc(m.q)+'</small>':'')+'</span><input type="checkbox" data-m="'+i+'"'+(on?' checked':'')+'></label>'}).join('')+'</div>';
-    if(sec(by,'lig')){var dg='';try{dg=window.ART?window.ART.diagram(d):''}catch(e){}h+='<div class="sh"><h3>Como ligar</h3></div>'+(dg?'<figure class="fig dgf">'+dg+'</figure>':'')+'<div class="rich">'+sec(by,'lig')+'</div>'}
+    if(sec(by,'lig')){var dg='';try{dg=(window.FZ&&window.NET&&NET[d.n])?FZ.render(NET[d.n]):(window.ART?window.ART.diagram(d):'')}catch(e){try{dg=window.ART?window.ART.diagram(d):''}catch(e2){}}h+='<div class="sh"><h3>Como ligar</h3></div>'+(dg?'<figure class="fig dgf">'+dg+'</figure>':'')+'<div class="rich">'+sec(by,'lig')+'</div>'}
     var tmp=document.createElement('div');tmp.innerHTML=sec(by,'mont');var steps=$$('ol>li',tmp).map(function(li){return li.innerHTML});if(!steps.length)steps=$$('p,li',tmp).map(function(e){return e.innerHTML});
     var st=S.step[n]||(S.step[n]=[]);
     if(steps.length)h+='<div class="sh"><h3>Passo a passo</h3></div><div class="steps2">'+steps.map(function(s,i){return '<div class="s2"><span class="sn">'+(i+1)+'</span><div class="rich">'+s+'</div></div>'}).join('')+'</div>';
